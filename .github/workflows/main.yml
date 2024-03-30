@@ -28,12 +28,11 @@ jobs:
       run: |
         sudo apt-get --assume-yes install libleveldb-dev
         EXCLUDED_TESTS=\"[Neo]*,[Neo.IO]*,[Neo.Json]*,[Neo.VM]*,[Neo.Extensions]*,[Neo.Cryptography.BLS12_381]*\"
-        EXPECTED_COVERAGE_FILENAME=coverage.net8.0.json
-        dotnet test tests/Neo.Network.RPC.Tests /p:CollectCoverage=true /p:CoverletOutput='${GITHUB_WORKSPACE}/TestResults/coverage/' /p:Exclude=${EXCLUDED_TESTS}
-        dotnet test tests/Neo.Plugins.RpcServer.Tests /p:CollectCoverage=true /p:CoverletOutput='${GITHUB_WORKSPACE}/TestResults/coverage/' /p:MergeWith='${GITHUB_WORKSPACE}/TestResults/coverage/${EXPECTED_COVERAGE_FILENAME} /p:Exclude=${EXCLUDED_TESTS}
-        dotnet test tests/Neo.Plugins.Storage.Tests /p:CollectCoverage=true /p:CoverletOutput='${GITHUB_WORKSPACE}/TestResults/coverage/' /p:MergeWith='${GITHUB_WORKSPACE}/TestResults/coverage/${EXPECTED_COVERAGE_FILENAME} /p:Exclude=${EXCLUDED_TESTS}
-        dotnet test tests/Neo.Cryptography.MPTTrie.Tests /p:CollectCoverage=true /p:CoverletOutput='${GITHUB_WORKSPACE}/TestResults/coverage/' /p:MergeWith='${GITHUB_WORKSPACE}/TestResults/coverage/${EXPECTED_COVERAGE_FILENAME} /p:Exclude=${EXCLUDED_TESTS}
-        dotnet test tests/Neo.Plugins.OracleService.Tests /p:CollectCoverage=true /p:CoverletOutput='${GITHUB_WORKSPACE}/TestResults/coverage/' /p:MergeWith='${GITHUB_WORKSPACE}/TestResults/coverage/${EXPECTED_COVERAGE_FILENAME} /p:Exclude=${EXCLUDED_TESTS} /p:CoverletOutputFormat=lcov
+        dotnet test ./tests/Neo.Cryptography.MPTTrie.Tests /p:CollectCoverage=true /p:CoverletOutput='${{ github.workspace }}/TestResults/coverage/' /p:Exclude=${EXCLUDED_TESTS}
+        dotnet test ./tests/Neo.Network.RPC.Tests /p:CollectCoverage=true /p:CoverletOutput='${{ github.workspace }}/TestResults/coverage/' /p:MergeWith='${{ github.workspace }}/TestResults/coverage/coverage.net8.0.json' /p:Exclude=${EXCLUDED_TESTS}
+        dotnet test ./tests/Neo.Plugins.OracleService.Tests /p:CollectCoverage=true /p:CoverletOutput='${{ github.workspace }}/TestResults/coverage/' /p:MergeWith='${{ github.workspace }}/TestResults/coverage/coverage.net8.0.json' /p:Exclude=${EXCLUDED_TESTS}
+        dotnet test ./tests/Neo.Plugins.RpcServer.Tests /p:CollectCoverage=true /p:CoverletOutput='${{ github.workspace }}/TestResults/coverage/' /p:MergeWith='${{ github.workspace }}/TestResults/coverage/coverage.net8.0.json' /p:Exclude=${EXCLUDED_TESTS}
+        dotnet test ./tests/Neo.Plugins.Storage.Tests /p:CollectCoverage=true /p:CoverletOutput='${{ github.workspace }}/TestResults/coverage/' /p:MergeWith='${{ github.workspace }}/TestResults/coverage/coverage.net8.0.json' /p:CoverletOutputFormat='lcov' /p:Exclude=${EXCLUDED_TESTS}
     - name: Coveralls
       uses: coverallsapp/github-action@v2.2.3
       with:
