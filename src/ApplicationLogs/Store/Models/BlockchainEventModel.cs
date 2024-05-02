@@ -20,7 +20,7 @@ namespace ApplicationLogs.Store.Models
     {
         public UInt160 ScriptHash { get; private init; } = UInt160.Zero;
         public string EventName { get; private init; } = string.Empty;
-        public StackItem[] State { get; private init; } = Array.Empty<StackItem>();
+        public StackItem[] State { get; private init; } = [];
 
         public static BlockchainEventModel Create(UInt160 scriptHash, string eventName, StackItem[] state) =>
             new()

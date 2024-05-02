@@ -19,7 +19,7 @@ namespace ApplicationLogs.Store.States
     {
         public UInt160 ScriptHash { get; protected set; } = UInt160.Zero;
         public string EventName { get; protected set; } = string.Empty;
-        public Guid[] StackItemIds { get; protected set; } = Array.Empty<Guid>();
+        public Guid[] StackItemIds { get; protected set; } = [];
 
         public static NotifyLogState Create(NotifyEventArgs notifyItem, Guid[] stackItemsIds) =>
             new()
