@@ -24,7 +24,7 @@ namespace Neo.IO.Data.LevelDB
 
         private void CheckError()
         {
-            Native.leveldb_iter_get_error(handle, out IntPtr error);
+            Native.leveldb_iter_get_error(handle, out var error);
             NativeHelper.CheckError(error);
         }
 
@@ -39,7 +39,7 @@ namespace Neo.IO.Data.LevelDB
 
         public byte[] Key()
         {
-            IntPtr key = Native.leveldb_iter_key(handle, out UIntPtr length);
+            var key = Native.leveldb_iter_key(handle, out var length);
             CheckError();
             return key.ToByteArray(length);
         }
@@ -78,7 +78,7 @@ namespace Neo.IO.Data.LevelDB
 
         public byte[] Value()
         {
-            IntPtr value = Native.leveldb_iter_value(handle, out UIntPtr length);
+            var value = Native.leveldb_iter_value(handle, out var length);
             CheckError();
             return value.ToByteArray(length);
         }

@@ -39,13 +39,13 @@ namespace Neo.IO.Data.LevelDB
 
         public void Delete(WriteOptions options, byte[] key)
         {
-            Native.leveldb_delete(handle, options.handle, key, (UIntPtr)key.Length, out IntPtr error);
+            Native.leveldb_delete(handle, options.handle, key, (UIntPtr)key.Length, out var error);
             NativeHelper.CheckError(error);
         }
 
         public byte[] Get(ReadOptions options, byte[] key)
         {
-            IntPtr value = Native.leveldb_get(handle, options.handle, key, (UIntPtr)key.Length, out UIntPtr length, out IntPtr error);
+            var value = Native.leveldb_get(handle, options.handle, key, (UIntPtr)key.Length, out var length, out var error);
             try
             {
                 NativeHelper.CheckError(error);
@@ -59,7 +59,7 @@ namespace Neo.IO.Data.LevelDB
 
         public bool Contains(ReadOptions options, byte[] key)
         {
-            IntPtr value = Native.leveldb_get(handle, options.handle, key, (UIntPtr)key.Length, out _, out IntPtr error);
+            var value = Native.leveldb_get(handle, options.handle, key, (UIntPtr)key.Length, out _, out var error);
             NativeHelper.CheckError(error);
 
             if (value != IntPtr.Zero)
@@ -88,26 +88,26 @@ namespace Neo.IO.Data.LevelDB
 
         public static DB Open(string name, Options options)
         {
-            IntPtr handle = Native.leveldb_open(options.handle, Path.GetFullPath(name), out IntPtr error);
+            var handle = Native.leveldb_open(options.handle, Path.GetFullPath(name), out var error);
             NativeHelper.CheckError(error);
             return new DB(handle);
         }
 
         public void Put(WriteOptions options, byte[] key, byte[] value)
         {
-            Native.leveldb_put(handle, options.handle, key, (UIntPtr)key.Length, value, (UIntPtr)value.Length, out IntPtr error);
+            Native.leveldb_put(handle, options.handle, key, (UIntPtr)key.Length, value, (UIntPtr)value.Length, out var error);
             NativeHelper.CheckError(error);
         }
 
         public static void Repair(string name, Options options)
         {
-            Native.leveldb_repair_db(options.handle, Path.GetFullPath(name), out IntPtr error);
+            Native.leveldb_repair_db(options.handle, Path.GetFullPath(name), out var error);
             NativeHelper.CheckError(error);
         }
 
         public void Write(WriteOptions options, WriteBatch write_batch)
         {
-            Native.leveldb_write(handle, options.handle, write_batch.handle, out IntPtr error);
+            Native.leveldb_write(handle, options.handle, write_batch.handle, out var error);
             NativeHelper.CheckError(error);
         }
     }
