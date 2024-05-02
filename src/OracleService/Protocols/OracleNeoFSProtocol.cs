@@ -21,7 +21,6 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Web;
-using Object = Neo.FileStorage.API.Object.Object;
 using Range = Neo.FileStorage.API.Object.Range;
 
 namespace Neo.Plugins
@@ -66,7 +65,7 @@ namespace Neo.Plugins
         /// GetAsync returns neofs object from the provided url.
         /// If Command is not provided, full object is requested.
         /// </summary>
-        /// <param name="uri">URI scheme is "neofs:<Container-ID>/<Object-ID>/<Command>/<offset|length>".</param>
+        /// <param name="uri">URI scheme is "neofs://Container-ID/Object-ID/Command/offset|length>".</param>
         /// <param name="host">Client host.</param>
         /// <param name="cancellation">Cancellation token object.</param>
         /// <returns>Returns neofs object.</returns>

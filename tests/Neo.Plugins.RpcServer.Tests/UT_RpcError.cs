@@ -22,9 +22,9 @@ namespace Neo.Plugins.RpcServer.Tests
         [TestMethod]
         public void AllDifferent()
         {
-            HashSet<string> codes = new();
+            HashSet<string> codes = [];
 
-            foreach (RpcError error in typeof(RpcError)
+            foreach (var error in typeof(RpcError)
                 .GetFields(BindingFlags.Static | BindingFlags.Public)
                 .Where(u => u.DeclaringType == typeof(RpcError))
                 .Select(u => u.GetValue(null))

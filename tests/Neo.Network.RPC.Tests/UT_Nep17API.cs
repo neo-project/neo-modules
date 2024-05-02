@@ -43,7 +43,7 @@ namespace Neo.Network.RPC.Tests
         [TestMethod]
         public async Task TestBalanceOf()
         {
-            byte[] testScript = NativeContract.GAS.Hash.MakeScript("balanceOf", UInt160.Zero);
+            var testScript = NativeContract.GAS.Hash.MakeScript("balanceOf", UInt160.Zero);
             UT_TransactionManager.MockInvokeScript(rpcClientMock, testScript, new ContractParameter { Type = ContractParameterType.Integer, Value = new BigInteger(10000) });
 
             var balance = await nep17API.BalanceOfAsync(NativeContract.GAS.Hash, UInt160.Zero);
@@ -53,7 +53,7 @@ namespace Neo.Network.RPC.Tests
         [TestMethod]
         public async Task TestGetSymbol()
         {
-            byte[] testScript = NativeContract.GAS.Hash.MakeScript("symbol");
+            var testScript = NativeContract.GAS.Hash.MakeScript("symbol");
             UT_TransactionManager.MockInvokeScript(rpcClientMock, testScript, new ContractParameter { Type = ContractParameterType.String, Value = NativeContract.GAS.Symbol });
 
             var result = await nep17API.SymbolAsync(NativeContract.GAS.Hash);
@@ -63,7 +63,7 @@ namespace Neo.Network.RPC.Tests
         [TestMethod]
         public async Task TestGetDecimals()
         {
-            byte[] testScript = NativeContract.GAS.Hash.MakeScript("decimals");
+            var testScript = NativeContract.GAS.Hash.MakeScript("decimals");
             UT_TransactionManager.MockInvokeScript(rpcClientMock, testScript, new ContractParameter { Type = ContractParameterType.Integer, Value = new BigInteger(NativeContract.GAS.Decimals) });
 
             var result = await nep17API.DecimalsAsync(NativeContract.GAS.Hash);
@@ -73,7 +73,7 @@ namespace Neo.Network.RPC.Tests
         [TestMethod]
         public async Task TestGetTotalSupply()
         {
-            byte[] testScript = NativeContract.GAS.Hash.MakeScript("totalSupply");
+            var testScript = NativeContract.GAS.Hash.MakeScript("totalSupply");
             UT_TransactionManager.MockInvokeScript(rpcClientMock, testScript, new ContractParameter { Type = ContractParameterType.Integer, Value = new BigInteger(1_00000000) });
 
             var result = await nep17API.TotalSupplyAsync(NativeContract.GAS.Hash);
@@ -83,8 +83,8 @@ namespace Neo.Network.RPC.Tests
         [TestMethod]
         public async Task TestGetTokenInfo()
         {
-            UInt160 scriptHash = NativeContract.GAS.Hash;
-            byte[] testScript = Concat(
+            var scriptHash = NativeContract.GAS.Hash;
+            var testScript = Concat(
                 scriptHash.MakeScript("symbol"),
                 scriptHash.MakeScript("decimals"),
                 scriptHash.MakeScript("totalSupply"));
@@ -148,17 +148,23 @@ namespace Neo.Network.RPC.Tests
         [TestMethod]
         public async Task TestTransfer()
         {
-            byte[] testScript = NativeContract.GAS.Hash.MakeScript("transfer", sender, UInt160.Zero, new BigInteger(1_00000000), null)
-                .Concat(new[] { (byte)OpCode.ASSERT })
-                .ToArray();
+            byte[] testScript =
+            [
+                .. NativeContract.GAS.Hash.MakeScript("transfer", sender, UInt160.Zero, new BigInteger(1_00000000), null)
+,
+                .. new[] { (byte)OpCode.ASSERT },
+            ];
             UT_TransactionManager.MockInvokeScript(rpcClientMock, testScript, new ContractParameter());
 
             var client = rpcClientMock.Object;
             var result = await nep17API.CreateTransferTxAsync(NativeContract.GAS.Hash, keyPair1, UInt160.Zero, new BigInteger(1_00000000), null, true);
 
-            testScript = NativeContract.GAS.Hash.MakeScript("transfer", sender, UInt160.Zero, new BigInteger(1_00000000), string.Empty)
-                .Concat(new[] { (byte)OpCode.ASSERT })
-                .ToArray();
+            testScript =
+            [
+                .. NativeContract.GAS.Hash.MakeScript("transfer", sender, UInt160.Zero, new BigInteger(1_00000000), string.Empty)
+,
+                .. new[] { (byte)OpCode.ASSERT },
+            ];
             UT_TransactionManager.MockInvokeScript(rpcClientMock, testScript, new ContractParameter());
 
             result = await nep17API.CreateTransferTxAsync(NativeContract.GAS.Hash, keyPair1, UInt160.Zero, new BigInteger(1_00000000), string.Empty, true);

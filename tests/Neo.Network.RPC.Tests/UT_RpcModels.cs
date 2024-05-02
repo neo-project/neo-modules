@@ -38,7 +38,7 @@ namespace Neo.Network.RPC.Tests
         [TestMethod()]
         public void TestRpcAccount()
         {
-            JToken json = TestUtils.RpcTestCases.Find(p => p.Name == nameof(RpcClient.ImportPrivKeyAsync).ToLower()).Response.Result;
+            var json = TestUtils.RpcTestCases.Find(p => p.Name == nameof(RpcClient.ImportPrivKeyAsync).ToLower()).Response.Result;
             var item = RpcAccount.FromJson((JObject)json);
             Assert.AreEqual(json.ToString(), item.ToJson().ToString());
         }
@@ -46,7 +46,7 @@ namespace Neo.Network.RPC.Tests
         [TestMethod()]
         public void TestRpcApplicationLog()
         {
-            JToken json = TestUtils.RpcTestCases.Find(p => p.Name == nameof(RpcClient.GetApplicationLogAsync).ToLower()).Response.Result;
+            var json = TestUtils.RpcTestCases.Find(p => p.Name == nameof(RpcClient.GetApplicationLogAsync).ToLower()).Response.Result;
             var item = RpcApplicationLog.FromJson((JObject)json, rpc.protocolSettings);
             Assert.AreEqual(json.ToString(), item.ToJson().ToString());
         }
@@ -54,7 +54,7 @@ namespace Neo.Network.RPC.Tests
         [TestMethod()]
         public void TestRpcBlock()
         {
-            JToken json = TestUtils.RpcTestCases.Find(p => p.Name == nameof(RpcClient.GetBlockAsync).ToLower()).Response.Result;
+            var json = TestUtils.RpcTestCases.Find(p => p.Name == nameof(RpcClient.GetBlockAsync).ToLower()).Response.Result;
             var item = RpcBlock.FromJson((JObject)json, rpc.protocolSettings);
             Assert.AreEqual(json.ToString(), item.ToJson(rpc.protocolSettings).ToString());
         }
@@ -62,7 +62,7 @@ namespace Neo.Network.RPC.Tests
         [TestMethod()]
         public void TestRpcBlockHeader()
         {
-            JToken json = TestUtils.RpcTestCases.Find(p => p.Name == nameof(RpcClient.GetBlockHeaderAsync).ToLower()).Response.Result;
+            var json = TestUtils.RpcTestCases.Find(p => p.Name == nameof(RpcClient.GetBlockHeaderAsync).ToLower()).Response.Result;
             var item = RpcBlockHeader.FromJson((JObject)json, rpc.protocolSettings);
             Assert.AreEqual(json.ToString(), item.ToJson(rpc.protocolSettings).ToString());
         }
@@ -70,7 +70,7 @@ namespace Neo.Network.RPC.Tests
         [TestMethod()]
         public void TestGetContractState()
         {
-            JToken json = TestUtils.RpcTestCases.Find(p => p.Name == nameof(RpcClient.GetContractStateAsync).ToLower()).Response.Result;
+            var json = TestUtils.RpcTestCases.Find(p => p.Name == nameof(RpcClient.GetContractStateAsync).ToLower()).Response.Result;
             var item = RpcContractState.FromJson((JObject)json);
             Assert.AreEqual(json.ToString(), item.ToJson().ToString());
 
@@ -81,7 +81,7 @@ namespace Neo.Network.RPC.Tests
         [TestMethod()]
         public void TestRpcInvokeResult()
         {
-            JToken json = TestUtils.RpcTestCases.Find(p => p.Name == nameof(RpcClient.InvokeFunctionAsync).ToLower()).Response.Result;
+            var json = TestUtils.RpcTestCases.Find(p => p.Name == nameof(RpcClient.InvokeFunctionAsync).ToLower()).Response.Result;
             var item = RpcInvokeResult.FromJson((JObject)json);
             Assert.AreEqual(json.ToString(), item.ToJson().ToString());
         }
@@ -95,7 +95,7 @@ namespace Neo.Network.RPC.Tests
         [TestMethod()]
         public void TestRpcNep17Balances()
         {
-            JToken json = TestUtils.RpcTestCases.Find(p => p.Name == nameof(RpcClient.GetNep17BalancesAsync).ToLower()).Response.Result;
+            var json = TestUtils.RpcTestCases.Find(p => p.Name == nameof(RpcClient.GetNep17BalancesAsync).ToLower()).Response.Result;
             var item = RpcNep17Balances.FromJson((JObject)json, rpc.protocolSettings);
             Assert.AreEqual(json.ToString(), item.ToJson(rpc.protocolSettings).ToString());
         }
@@ -103,7 +103,7 @@ namespace Neo.Network.RPC.Tests
         [TestMethod()]
         public void TestRpcNep17Transfers()
         {
-            JToken json = TestUtils.RpcTestCases.Find(p => p.Name == nameof(RpcClient.GetNep17TransfersAsync).ToLower()).Response.Result;
+            var json = TestUtils.RpcTestCases.Find(p => p.Name == nameof(RpcClient.GetNep17TransfersAsync).ToLower()).Response.Result;
             var item = RpcNep17Transfers.FromJson((JObject)json, rpc.protocolSettings);
             Assert.AreEqual(json.ToString(), item.ToJson(rpc.protocolSettings).ToString());
         }
@@ -111,7 +111,7 @@ namespace Neo.Network.RPC.Tests
         [TestMethod()]
         public void TestRpcPeers()
         {
-            JToken json = TestUtils.RpcTestCases.Find(p => p.Name == nameof(RpcClient.GetPeersAsync).ToLower()).Response.Result;
+            var json = TestUtils.RpcTestCases.Find(p => p.Name == nameof(RpcClient.GetPeersAsync).ToLower()).Response.Result;
             var item = RpcPeers.FromJson((JObject)json);
             Assert.AreEqual(json.ToString(), item.ToJson().ToString());
         }
@@ -119,7 +119,7 @@ namespace Neo.Network.RPC.Tests
         [TestMethod()]
         public void TestRpcPlugin()
         {
-            JToken json = TestUtils.RpcTestCases.Find(p => p.Name == nameof(RpcClient.ListPluginsAsync).ToLower()).Response.Result;
+            var json = TestUtils.RpcTestCases.Find(p => p.Name == nameof(RpcClient.ListPluginsAsync).ToLower()).Response.Result;
             var item = ((JArray)json).Select(p => RpcPlugin.FromJson((JObject)p));
             Assert.AreEqual(json.ToString(), ((JArray)item.Select(p => p.ToJson()).ToArray()).ToString());
         }
@@ -127,7 +127,7 @@ namespace Neo.Network.RPC.Tests
         [TestMethod()]
         public void TestRpcRawMemPool()
         {
-            JToken json = TestUtils.RpcTestCases.Find(p => p.Name == nameof(RpcClient.GetRawMempoolBothAsync).ToLower()).Response.Result;
+            var json = TestUtils.RpcTestCases.Find(p => p.Name == nameof(RpcClient.GetRawMempoolBothAsync).ToLower()).Response.Result;
             var item = RpcRawMemPool.FromJson((JObject)json);
             Assert.AreEqual(json.ToString(), item.ToJson().ToString());
         }
@@ -135,7 +135,7 @@ namespace Neo.Network.RPC.Tests
         [TestMethod()]
         public void TestRpcTransaction()
         {
-            JToken json = TestUtils.RpcTestCases.Find(p => p.Name == nameof(RpcClient.GetRawTransactionAsync).ToLower()).Response.Result;
+            var json = TestUtils.RpcTestCases.Find(p => p.Name == nameof(RpcClient.GetRawTransactionAsync).ToLower()).Response.Result;
             var item = RpcTransaction.FromJson((JObject)json, rpc.protocolSettings);
             Assert.AreEqual(json.ToString(), item.ToJson(rpc.protocolSettings).ToString());
         }
@@ -143,7 +143,7 @@ namespace Neo.Network.RPC.Tests
         [TestMethod()]
         public void TestRpcTransferOut()
         {
-            JToken json = TestUtils.RpcTestCases.Find(p => p.Name == nameof(RpcClient.SendManyAsync).ToLower()).Request.Params[1];
+            var json = TestUtils.RpcTestCases.Find(p => p.Name == nameof(RpcClient.SendManyAsync).ToLower()).Request.Params[1];
             var item = ((JArray)json).Select(p => RpcTransferOut.FromJson((JObject)p, rpc.protocolSettings));
             Assert.AreEqual(json.ToString(), ((JArray)item.Select(p => p.ToJson(rpc.protocolSettings)).ToArray()).ToString());
         }
@@ -151,7 +151,7 @@ namespace Neo.Network.RPC.Tests
         [TestMethod()]
         public void TestRpcValidateAddressResult()
         {
-            JToken json = TestUtils.RpcTestCases.Find(p => p.Name == nameof(RpcClient.ValidateAddressAsync).ToLower()).Response.Result;
+            var json = TestUtils.RpcTestCases.Find(p => p.Name == nameof(RpcClient.ValidateAddressAsync).ToLower()).Response.Result;
             var item = RpcValidateAddressResult.FromJson((JObject)json);
             Assert.AreEqual(json.ToString(), item.ToJson().ToString());
         }
@@ -159,7 +159,7 @@ namespace Neo.Network.RPC.Tests
         [TestMethod()]
         public void TestRpcValidator()
         {
-            JToken json = TestUtils.RpcTestCases.Find(p => p.Name == nameof(RpcClient.GetNextBlockValidatorsAsync).ToLower()).Response.Result;
+            var json = TestUtils.RpcTestCases.Find(p => p.Name == nameof(RpcClient.GetNextBlockValidatorsAsync).ToLower()).Response.Result;
             var item = ((JArray)json).Select(p => RpcValidator.FromJson((JObject)p));
             Assert.AreEqual(json.ToString(), ((JArray)item.Select(p => p.ToJson()).ToArray()).ToString());
         }
@@ -167,7 +167,7 @@ namespace Neo.Network.RPC.Tests
         [TestMethod()]
         public void TestRpcVersion()
         {
-            JToken json = TestUtils.RpcTestCases.Find(p => p.Name == nameof(RpcClient.GetVersionAsync).ToLower()).Response.Result;
+            var json = TestUtils.RpcTestCases.Find(p => p.Name == nameof(RpcClient.GetVersionAsync).ToLower()).Response.Result;
             var item = RpcVersion.FromJson((JObject)json);
             Assert.AreEqual(json.ToString(), item.ToJson().ToString());
         }

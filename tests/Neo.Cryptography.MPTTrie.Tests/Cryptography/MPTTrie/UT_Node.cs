@@ -97,7 +97,7 @@ namespace Neo.Cryptography.MPTTrie.Tests
             n.Children[1] = Node.NewLeaf(Encoding.ASCII.GetBytes("leaf1"));
             n.Children[10] = Node.NewLeaf(Encoding.ASCII.GetBytes("leafa"));
             var expect = "00";
-            for (int i = 0; i < Node.BranchChildCount; i++)
+            for (var i = 0; i < Node.BranchChildCount; i++)
             {
                 if (i == 1)
                     expect += "03" + Crypto.Hash256(new byte[] { 0x02, 0x05 }.Concat(Encoding.ASCII.GetBytes("leaf1")).ToArray()).ToHexString();
@@ -115,9 +115,11 @@ namespace Neo.Cryptography.MPTTrie.Tests
         public void TestBranchSerializeAsChild()
         {
             var n = Node.NewBranch();
-            var data = new List<byte>();
-            data.Add(0x00);
-            for (int i = 0; i < Node.BranchChildCount; i++)
+            var data = new List<byte>
+            {
+                0x00
+            };
+            for (var i = 0; i < Node.BranchChildCount; i++)
             {
                 data.Add(0x04);
             }
@@ -139,7 +141,7 @@ namespace Neo.Cryptography.MPTTrie.Tests
         public void TestCloneExtension()
         {
             var l = Node.NewLeaf(Encoding.ASCII.GetBytes("leaf"));
-            var n = Node.NewExtension(new byte[] { 0x01 }, new Node());
+            var n = Node.NewExtension([0x01], new Node());
             var n1 = n.Clone();
             n1.Next = l;
             Assert.IsTrue(n.Next.IsEmpty);
@@ -158,8 +160,8 @@ namespace Neo.Cryptography.MPTTrie.Tests
         public void TestNewExtensionException()
         {
             Assert.ThrowsException<ArgumentNullException>(() => Node.NewExtension(null, new Node()));
-            Assert.ThrowsException<ArgumentNullException>(() => Node.NewExtension(new byte[] { 0x01 }, null));
-            Assert.ThrowsException<InvalidOperationException>(() => Node.NewExtension(Array.Empty<byte>(), new Node()));
+            Assert.ThrowsException<ArgumentNullException>(() => Node.NewExtension([0x01], null));
+            Assert.ThrowsException<InvalidOperationException>(() => Node.NewExtension([], new Node()));
         }
 
         [TestMethod]
@@ -181,9 +183,9 @@ namespace Neo.Cryptography.MPTTrie.Tests
             Assert.AreEqual(1, n.Size);
             n = Node.NewBranch();
             Assert.AreEqual(19, n.Size);
-            n = Node.NewExtension(new byte[] { 0x00 }, new Node());
+            n = Node.NewExtension([0x00], new Node());
             Assert.AreEqual(5, n.Size);
-            n = Node.NewLeaf(new byte[] { 0x00 });
+            n = Node.NewLeaf([0x00]);
             Assert.AreEqual(4, n.Size);
             n = Node.NewHash(UInt256.Zero);
             Assert.AreEqual(33, n.Size);
@@ -192,7 +194,7 @@ namespace Neo.Cryptography.MPTTrie.Tests
         [TestMethod]
         public void TestFromReplica()
         {
-            var l = Node.NewLeaf(new byte[] { 0x00 });
+            var l = Node.NewLeaf([0x00]);
             var n = Node.NewBranch();
             n.Children[1] = l;
             var r = new Node();
@@ -205,7 +207,7 @@ namespace Neo.Cryptography.MPTTrie.Tests
         [TestMethod]
         public void TestEmptyLeaf()
         {
-            var leaf = Node.NewLeaf(Array.Empty<byte>());
+            var leaf = Node.NewLeaf([]);
             var data = leaf.ToArray();
             Assert.AreEqual(3, data.Length);
             var l = data.AsSerializable<Node>();

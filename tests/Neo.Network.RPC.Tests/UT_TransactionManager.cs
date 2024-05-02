@@ -68,13 +68,13 @@ namespace Neo.Network.RPC.Tests
                 .Verifiable();
 
             // MockGasBalance
-            byte[] balanceScript = NativeContract.GAS.Hash.MakeScript("balanceOf", sender);
+            var balanceScript = NativeContract.GAS.Hash.MakeScript("balanceOf", sender);
             var balanceResult = new ContractParameter() { Type = ContractParameterType.Integer, Value = BigInteger.Parse("10000000000000000") };
 
             MockInvokeScript(mockRpc, balanceScript, balanceResult);
 
             // MockFeePerByte
-            byte[] policyScript = NativeContract.Policy.Hash.MakeScript("getFeePerByte");
+            var policyScript = NativeContract.Policy.Hash.MakeScript("getFeePerByte");
             var policyResult = new ContractParameter() { Type = ContractParameterType.Integer, Value = BigInteger.Parse("1000") };
 
             MockInvokeScript(mockRpc, policyScript, policyResult);
@@ -101,13 +101,13 @@ namespace Neo.Network.RPC.Tests
                 .Verifiable();
 
             // MockGasBalance
-            byte[] balanceScript = NativeContract.GAS.Hash.MakeScript("balanceOf", multiHash);
+            var balanceScript = NativeContract.GAS.Hash.MakeScript("balanceOf", multiHash);
             var balanceResult = new ContractParameter() { Type = ContractParameterType.Integer, Value = BigInteger.Parse("10000000000000000") };
 
             MockInvokeScript(mockRpc, balanceScript, balanceResult);
 
             // MockFeePerByte
-            byte[] policyScript = NativeContract.Policy.Hash.MakeScript("getFeePerByte");
+            var policyScript = NativeContract.Policy.Hash.MakeScript("getFeePerByte");
             var policyResult = new ContractParameter() { Type = ContractParameterType.Integer, Value = BigInteger.Parse("1000") };
 
             MockInvokeScript(mockRpc, policyScript, policyResult);
@@ -138,16 +138,16 @@ namespace Neo.Network.RPC.Tests
         [TestMethod]
         public async Task TestMakeTransaction()
         {
-            Signer[] signers = new Signer[1]
-            {
+            Signer[] signers =
+            [
                 new Signer
                 {
                     Account = sender,
                     Scopes= WitnessScope.Global
                 }
-            };
+            ];
 
-            byte[] script = new byte[1];
+            var script = new byte[1];
             txManager = await TransactionManager.MakeTransactionAsync(rpcClientMock.Object, script, signers);
 
             var tx = txManager.Tx;
@@ -157,16 +157,16 @@ namespace Neo.Network.RPC.Tests
         [TestMethod]
         public async Task TestSign()
         {
-            Signer[] signers = new Signer[1]
-            {
+            Signer[] signers =
+            [
                 new Signer
                 {
                     Account  =  sender,
                     Scopes = WitnessScope.Global
                 }
-            };
+            ];
 
-            byte[] script = new byte[1];
+            var script = new byte[1];
             txManager = await TransactionManager.MakeTransactionAsync(client, script, signers);
             await txManager
                 .AddSignature(keyPair1)
@@ -174,7 +174,7 @@ namespace Neo.Network.RPC.Tests
 
             // get signature from Witnesses
             var tx = txManager.Tx;
-            ReadOnlyMemory<byte> signature = tx.Witnesses[0].InvocationScript[2..];
+            var signature = tx.Witnesses[0].InvocationScript[2..];
 
             Assert.IsTrue(Crypto.VerifySignature(tx.GetSignData(client.protocolSettings.Network), signature.Span, keyPair1.PublicKey));
             // verify network fee and system fee
@@ -217,16 +217,16 @@ namespace Neo.Network.RPC.Tests
         public async Task TestSignMulti()
         {
             // Cosigner needs multi signature
-            Signer[] signers = new Signer[1]
-            {
+            Signer[] signers =
+            [
                 new Signer
                 {
                     Account = multiHash,
                     Scopes = WitnessScope.Global
                 }
-            };
+            ];
 
-            byte[] script = new byte[1];
+            var script = new byte[1];
             txManager = await TransactionManager.MakeTransactionAsync(multiSigMock.Object, script, signers);
             await txManager
                 .AddMultiSig(keyPair1, 2, keyPair1.PublicKey, keyPair2.PublicKey)
@@ -238,8 +238,8 @@ namespace Neo.Network.RPC.Tests
         public async Task TestAddWitness()
         {
             // Cosigner as contract scripthash
-            Signer[] signers = new Signer[2]
-            {
+            Signer[] signers =
+            [
                 new Signer
                 {
                     Account = sender,
@@ -250,9 +250,9 @@ namespace Neo.Network.RPC.Tests
                     Account = UInt160.Zero,
                     Scopes = WitnessScope.Global
                 }
-            };
+            ];
 
-            byte[] script = new byte[1];
+            var script = new byte[1];
             txManager = await TransactionManager.MakeTransactionAsync(rpcClientMock.Object, script, signers);
             txManager.AddWitness(UInt160.Zero);
             txManager.AddSignature(keyPair1);

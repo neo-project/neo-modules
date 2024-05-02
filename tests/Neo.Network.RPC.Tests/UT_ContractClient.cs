@@ -38,10 +38,10 @@ namespace Neo.Network.RPC.Tests
         [TestMethod]
         public async Task TestInvoke()
         {
-            byte[] testScript = NativeContract.GAS.Hash.MakeScript("balanceOf", UInt160.Zero);
+            var testScript = NativeContract.GAS.Hash.MakeScript("balanceOf", UInt160.Zero);
             UT_TransactionManager.MockInvokeScript(rpcClientMock, testScript, new ContractParameter { Type = ContractParameterType.ByteArray, Value = "00e057eb481b".HexToBytes() });
 
-            ContractClient contractClient = new ContractClient(rpcClientMock.Object);
+            var contractClient = new ContractClient(rpcClientMock.Object);
             var result = await contractClient.TestInvokeAsync(NativeContract.GAS.Hash, "balanceOf", UInt160.Zero);
 
             Assert.AreEqual(30000000000000L, (long)result.Stack[0].GetInteger());
@@ -53,7 +53,7 @@ namespace Neo.Network.RPC.Tests
             byte[] script;
             var manifest = new ContractManifest()
             {
-                Permissions = new[] { ContractPermission.DefaultPermission },
+                Permissions = [ContractPermission.DefaultPermission],
                 Abi = new ContractAbi()
                 {
                     Events = new ContractEventDescriptor[0],
@@ -61,10 +61,10 @@ namespace Neo.Network.RPC.Tests
                 },
                 Groups = new ContractGroup[0],
                 Trusts = WildcardContainer<ContractPermissionDescriptor>.Create(),
-                SupportedStandards = new string[] { "NEP-10" },
+                SupportedStandards = ["NEP-10"],
                 Extra = null,
             };
-            using (ScriptBuilder sb = new ScriptBuilder())
+            using (var sb = new ScriptBuilder())
             {
                 sb.EmitDynamicCall(NativeContract.ContractManagement.Hash, "deploy", new byte[1], manifest.ToJson().ToString());
                 script = sb.ToArray();
@@ -72,7 +72,7 @@ namespace Neo.Network.RPC.Tests
 
             UT_TransactionManager.MockInvokeScript(rpcClientMock, script, new ContractParameter());
 
-            ContractClient contractClient = new ContractClient(rpcClientMock.Object);
+            var contractClient = new ContractClient(rpcClientMock.Object);
             var result = await contractClient.CreateDeployContractTxAsync(new byte[1], manifest, keyPair1);
 
             Assert.IsNotNull(result);

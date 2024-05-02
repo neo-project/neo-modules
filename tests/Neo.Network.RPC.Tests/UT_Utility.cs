@@ -38,11 +38,11 @@ namespace Neo.Network.RPC.Tests
             string nul = null;
             Assert.ThrowsException<ArgumentNullException>(() => Utility.GetKeyPair(nul));
 
-            string wif = "KyXwTh1hB76RRMquSvnxZrJzQx7h9nQP2PCRL38v6VDb5ip3nf1p";
+            var wif = "KyXwTh1hB76RRMquSvnxZrJzQx7h9nQP2PCRL38v6VDb5ip3nf1p";
             var result = Utility.GetKeyPair(wif);
             Assert.AreEqual(keyPair, result);
 
-            string privateKey = keyPair.PrivateKey.ToHexString();
+            var privateKey = keyPair.PrivateKey.ToHexString();
             result = Utility.GetKeyPair(privateKey);
             Assert.AreEqual(keyPair, result);
         }
@@ -53,15 +53,15 @@ namespace Neo.Network.RPC.Tests
             string nul = null;
             Assert.ThrowsException<ArgumentNullException>(() => Utility.GetScriptHash(nul, protocolSettings));
 
-            string addr = scriptHash.ToAddress(protocolSettings.AddressVersion);
+            var addr = scriptHash.ToAddress(protocolSettings.AddressVersion);
             var result = Utility.GetScriptHash(addr, protocolSettings);
             Assert.AreEqual(scriptHash, result);
 
-            string hash = scriptHash.ToString();
+            var hash = scriptHash.ToString();
             result = Utility.GetScriptHash(hash, protocolSettings);
             Assert.AreEqual(scriptHash, result);
 
-            string publicKey = keyPair.PublicKey.ToString();
+            var publicKey = keyPair.PublicKey.ToString();
             result = Utility.GetScriptHash(publicKey, protocolSettings);
             Assert.AreEqual(scriptHash, result);
         }
@@ -69,7 +69,7 @@ namespace Neo.Network.RPC.Tests
         [TestMethod]
         public void TestToBigInteger()
         {
-            decimal amount = 1.23456789m;
+            var amount = 1.23456789m;
             uint decimals = 9;
             var result = amount.ToBigInteger(decimals);
             Assert.AreEqual(1234567890, result);

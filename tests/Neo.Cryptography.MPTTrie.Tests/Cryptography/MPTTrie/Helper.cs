@@ -19,9 +19,9 @@ namespace Neo.Cryptography.MPTTrie.Tests
 
         public static byte[] ToKey(this UInt256 hash)
         {
-            byte[] buffer = new byte[UInt256.Length + 1];
-            using (MemoryStream ms = new MemoryStream(buffer, true))
-            using (BinaryWriter writer = new BinaryWriter(ms))
+            var buffer = new byte[UInt256.Length + 1];
+            using (var ms = new MemoryStream(buffer, true))
+            using (var writer = new BinaryWriter(ms))
             {
                 writer.Write(Prefix);
                 hash.Serialize(writer);

@@ -31,7 +31,7 @@ namespace Neo.Cryptography.MPTTrie.Tests
             Assert.AreEqual(-1, arr1.CompareTo(arr2));
             arr1 = new byte[] { 0, 3, 1 };
             Assert.AreEqual(1, arr1.CompareTo(arr2));
-            Assert.AreEqual(0, ReadOnlySpan<byte>.Empty.CompareTo(ReadOnlySpan<byte>.Empty));
+            Assert.AreEqual(0, ReadOnlySpan<byte>.Empty.CompareTo([]));
         }
     }
 }
