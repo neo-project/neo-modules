@@ -23,20 +23,20 @@ namespace Neo.Plugins
     {
         public readonly SnapshotCache Snapshot;
         public readonly ApplicationEngine Engine;
-        public readonly Dictionary<Guid, IIterator> Iterators = new();
+        public readonly Dictionary<Guid, IIterator> Iterators = [];
         public DateTime StartTime;
 
         public Session(NeoSystem system, byte[] script, Signer[] signers, Witness[] witnesses, long gas, Diagnostic diagnostic)
         {
             Random random = new();
             Snapshot = system.GetSnapshot();
-            Transaction tx = signers == null ? null : new Transaction
+            var tx = signers == null ? null : new Transaction
             {
                 Version = 0,
                 Nonce = (uint)random.Next(),
                 ValidUntilBlock = NativeContract.Ledger.CurrentIndex(Snapshot) + system.Settings.MaxValidUntilBlockIncrement,
                 Signers = signers,
-                Attributes = Array.Empty<TransactionAttribute>(),
+                Attributes = [],
                 Script = script,
                 Witnesses = witnesses
             };

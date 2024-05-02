@@ -33,26 +33,26 @@ namespace Neo.Plugins
         [RpcMethod]
         protected virtual JToken GetBlock(JArray _params)
         {
-            JToken key = Result.Ok_Or(() => _params[0], RpcError.InvalidParams.WithData($"Invalid Block Hash or Index: {_params[0]}"));
-            bool verbose = _params.Count >= 2 && _params[1].AsBoolean();
+            var key = Result.Ok_Or(() => _params[0], RpcError.InvalidParams.WithData($"Invalid Block Hash or Index: {_params[0]}"));
+            var verbose = _params.Count >= 2 && _params[1].AsBoolean();
             using var snapshot = system.GetSnapshot();
             Block block;
             if (key is JNumber)
             {
-                uint index = uint.Parse(key.AsString());
+                var index = uint.Parse(key.AsString());
                 block = NativeContract.Ledger.GetBlock(snapshot, index);
             }
             else
             {
-                UInt256 hash = UInt256.Parse(key.AsString());
+                var hash = UInt256.Parse(key.AsString());
                 block = NativeContract.Ledger.GetBlock(snapshot, hash);
             }
             block.NotNull_Or(RpcError.UnknownBlock);
             if (verbose)
             {
-                JObject json = Utility.BlockToJson(block, system.Settings);
+                var json = Utility.BlockToJson(block, system.Settings);
                 json["confirmations"] = NativeContract.Ledger.CurrentIndex(snapshot) - block.Index + 1;
-                UInt256 hash = NativeContract.Ledger.GetBlockHash(snapshot, block.Index + 1);
+                var hash = NativeContract.Ledger.GetBlockHash(snapshot, block.Index + 1);
                 if (hash != null)
                     json["nextblockhash"] = hash.ToString();
                 return json;
@@ -75,7 +75,7 @@ namespace Neo.Plugins
         [RpcMethod]
         protected virtual JToken GetBlockHash(JArray _params)
         {
-            uint height = Result.Ok_Or(() => uint.Parse(_params[0].AsString()), RpcError.InvalidParams.WithData($"Invalid Height: {_params[0]}"));
+            var height = Result.Ok_Or(() => uint.Parse(_params[0].AsString()), RpcError.InvalidParams.WithData($"Invalid Height: {_params[0]}"));
             var snapshot = system.StoreView;
             if (height <= NativeContract.Ledger.CurrentIndex(snapshot))
             {
@@ -87,25 +87,25 @@ namespace Neo.Plugins
         [RpcMethod]
         protected virtual JToken GetBlockHeader(JArray _params)
         {
-            JToken key = _params[0];
-            bool verbose = _params.Count >= 2 && _params[1].AsBoolean();
+            var key = _params[0];
+            var verbose = _params.Count >= 2 && _params[1].AsBoolean();
             var snapshot = system.StoreView;
             Header header;
             if (key is JNumber)
             {
-                uint height = uint.Parse(key.AsString());
+                var height = uint.Parse(key.AsString());
                 header = NativeContract.Ledger.GetHeader(snapshot, height).NotNull_Or(RpcError.UnknownBlock);
             }
             else
             {
-                UInt256 hash = UInt256.Parse(key.AsString());
+                var hash = UInt256.Parse(key.AsString());
                 header = NativeContract.Ledger.GetHeader(snapshot, hash).NotNull_Or(RpcError.UnknownBlock);
             }
             if (verbose)
             {
-                JObject json = header.ToJson(system.Settings);
+                var json = header.ToJson(system.Settings);
                 json["confirmations"] = NativeContract.Ledger.CurrentIndex(snapshot) - header.Index + 1;
-                UInt256 hash = NativeContract.Ledger.GetBlockHash(snapshot, header.Index + 1);
+                var hash = NativeContract.Ledger.GetBlockHash(snapshot, header.Index + 1);
                 if (hash != null)
                     json["nextblockhash"] = hash.ToString();
                 return json;
@@ -117,15 +117,15 @@ namespace Neo.Plugins
         [RpcMethod]
         protected virtual JToken GetContractState(JArray _params)
         {
-            if (int.TryParse(_params[0].AsString(), out int contractId))
+            if (int.TryParse(_params[0].AsString(), out var contractId))
             {
                 var contracts = NativeContract.ContractManagement.GetContractById(system.StoreView, contractId);
                 return contracts?.ToJson().NotNull_Or(RpcError.UnknownContract);
             }
             else
             {
-                UInt160 script_hash = ToScriptHash(_params[0].AsString());
-                ContractState contract = NativeContract.ContractManagement.GetContract(system.StoreView, script_hash);
+                var script_hash = ToScriptHash(_params[0].AsString());
+                var contract = NativeContract.ContractManagement.GetContract(system.StoreView, script_hash);
                 return contract?.ToJson().NotNull_Or(RpcError.UnknownContract);
             }
         }
@@ -144,15 +144,15 @@ namespace Neo.Plugins
         [RpcMethod]
         protected virtual JToken GetRawMemPool(JArray _params)
         {
-            bool shouldGetUnverified = _params.Count >= 1 && _params[0].AsBoolean();
+            var shouldGetUnverified = _params.Count >= 1 && _params[0].AsBoolean();
             if (!shouldGetUnverified)
                 return new JArray(system.MemPool.GetVerifiedTransactions().Select(p => (JToken)p.Hash.ToString()));
 
             JObject json = new();
             json["height"] = NativeContract.Ledger.CurrentIndex(system.StoreView);
             system.MemPool.GetVerifiedAndUnverifiedTransactions(
-                out IEnumerable<Transaction> verifiedTransactions,
-                out IEnumerable<Transaction> unverifiedTransactions);
+                out var verifiedTransactions,
+                out var unverifiedTransactions);
             json["verified"] = new JArray(verifiedTransactions.Select(p => (JToken)p.Hash.ToString()));
             json["unverified"] = new JArray(unverifiedTransactions.Select(p => (JToken)p.Hash.ToString()));
             return json;
@@ -161,19 +161,19 @@ namespace Neo.Plugins
         [RpcMethod]
         protected virtual JToken GetRawTransaction(JArray _params)
         {
-            UInt256 hash = Result.Ok_Or(() => UInt256.Parse(_params[0].AsString()), RpcError.InvalidParams.WithData($"Invalid Transaction Hash: {_params[0]}"));
-            bool verbose = _params.Count >= 2 && _params[1].AsBoolean();
-            if (system.MemPool.TryGetValue(hash, out Transaction tx) && !verbose)
+            var hash = Result.Ok_Or(() => UInt256.Parse(_params[0].AsString()), RpcError.InvalidParams.WithData($"Invalid Transaction Hash: {_params[0]}"));
+            var verbose = _params.Count >= 2 && _params[1].AsBoolean();
+            if (system.MemPool.TryGetValue(hash, out var tx) && !verbose)
                 return Convert.ToBase64String(tx.ToArray());
             var snapshot = system.StoreView;
-            TransactionState state = NativeContract.Ledger.GetTransactionState(snapshot, hash);
+            var state = NativeContract.Ledger.GetTransactionState(snapshot, hash);
             tx ??= state?.Transaction;
             tx.NotNull_Or(RpcError.UnknownTransaction);
             if (!verbose) return Convert.ToBase64String(tx.ToArray());
-            JObject json = Utility.TransactionToJson(tx, system.Settings);
+            var json = Utility.TransactionToJson(tx, system.Settings);
             if (state is not null)
             {
-                TrimmedBlock block = NativeContract.Ledger.GetTrimmedBlock(snapshot, NativeContract.Ledger.GetBlockHash(snapshot, state.BlockIndex));
+                var block = NativeContract.Ledger.GetTrimmedBlock(snapshot, NativeContract.Ledger.GetBlockHash(snapshot, state.BlockIndex));
                 json["blockhash"] = block.Hash.ToString();
                 json["confirmations"] = NativeContract.Ledger.CurrentIndex(snapshot) - block.Index + 1;
                 json["blocktime"] = block.Header.Timestamp;
@@ -185,14 +185,14 @@ namespace Neo.Plugins
         protected virtual JToken GetStorage(JArray _params)
         {
             using var snapshot = system.GetSnapshot();
-            if (!int.TryParse(_params[0].AsString(), out int id))
+            if (!int.TryParse(_params[0].AsString(), out var id))
             {
-                UInt160 hash = UInt160.Parse(_params[0].AsString());
-                ContractState contract = NativeContract.ContractManagement.GetContract(snapshot, hash).NotNull_Or(RpcError.UnknownContract);
+                var hash = UInt160.Parse(_params[0].AsString());
+                var contract = NativeContract.ContractManagement.GetContract(snapshot, hash).NotNull_Or(RpcError.UnknownContract);
                 id = contract.Id;
             }
-            byte[] key = Convert.FromBase64String(_params[1].AsString());
-            StorageItem item = snapshot.TryGet(new StorageKey
+            var key = Convert.FromBase64String(_params[1].AsString());
+            var item = snapshot.TryGet(new StorageKey
             {
                 Id = id,
                 Key = key
@@ -204,25 +204,25 @@ namespace Neo.Plugins
         protected virtual JToken FindStorage(JArray _params)
         {
             using var snapshot = system.GetSnapshot();
-            if (!int.TryParse(_params[0].AsString(), out int id))
+            if (!int.TryParse(_params[0].AsString(), out var id))
             {
-                UInt160 hash = UInt160.Parse(_params[0].AsString());
-                ContractState contract = NativeContract.ContractManagement.GetContract(snapshot, hash).NotNull_Or(RpcError.UnknownContract);
+                var hash = UInt160.Parse(_params[0].AsString());
+                var contract = NativeContract.ContractManagement.GetContract(snapshot, hash).NotNull_Or(RpcError.UnknownContract);
                 id = contract.Id;
             }
 
-            byte[] prefix = Convert.FromBase64String(_params[1].AsString());
-            byte[] prefix_key = StorageKey.CreateSearchPrefix(id, prefix);
+            var prefix = Convert.FromBase64String(_params[1].AsString());
+            var prefix_key = StorageKey.CreateSearchPrefix(id, prefix);
 
-            if (!int.TryParse(_params[2].AsString(), out int start))
+            if (!int.TryParse(_params[2].AsString(), out var start))
             {
                 start = 0;
             }
 
             JObject json = new();
-            JArray jarr = new();
-            int pageSize = settings.FindStoragePageSize;
-            int i = 0;
+            JArray jarr = [];
+            var pageSize = settings.FindStoragePageSize;
+            var i = 0;
 
             using (var iter = snapshot.Find(prefix_key).Skip(count: start).GetEnumerator())
             {
@@ -252,8 +252,8 @@ namespace Neo.Plugins
         [RpcMethod]
         protected virtual JToken GetTransactionHeight(JArray _params)
         {
-            UInt256 hash = Result.Ok_Or(() => UInt256.Parse(_params[0].AsString()), RpcError.InvalidParams.WithData($"Invalid Transaction Hash: {_params[0]}"));
-            uint? height = NativeContract.Ledger.GetTransactionState(system.StoreView, hash)?.BlockIndex;
+            var hash = Result.Ok_Or(() => UInt256.Parse(_params[0].AsString()), RpcError.InvalidParams.WithData($"Invalid Transaction Hash: {_params[0]}"));
+            var height = NativeContract.Ledger.GetTransactionState(system.StoreView, hash)?.BlockIndex;
             if (height.HasValue) return height.Value;
             throw new RpcException(RpcError.UnknownTransaction);
         }
@@ -284,8 +284,8 @@ namespace Neo.Plugins
             StackItem[] resultstack;
             try
             {
-                using ApplicationEngine engine = ApplicationEngine.Run(script, snapshot, settings: system.Settings, gas: settings.MaxGasInvoke);
-                resultstack = engine.ResultStack.ToArray();
+                using var engine = ApplicationEngine.Run(script, snapshot, settings: system.Settings, gas: settings.MaxGasInvoke);
+                resultstack = [.. engine.ResultStack];
             }
             catch
             {
@@ -297,7 +297,7 @@ namespace Neo.Plugins
             {
                 if (resultstack.Length > 0)
                 {
-                    JArray jArray = new();
+                    JArray jArray = [];
                     var validators = NativeContract.NEO.GetNextBlockValidators(snapshot, system.Settings.ValidatorsCount) ?? throw new RpcException(RpcError.InternalServerError.WithData("Can't get next block validators."));
 
                     foreach (var item in resultstack)

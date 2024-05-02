@@ -35,7 +35,7 @@ namespace Neo.Plugins
     {
         private const int MaxParamsDepth = 32;
 
-        private readonly Dictionary<string, Func<JArray, object>> methods = new();
+        private readonly Dictionary<string, Func<JArray, object>> methods = [];
 
         private IWebHost host;
         private RpcServerSettings settings;
@@ -73,7 +73,7 @@ namespace Neo.Plugins
                 return false;
             }
 
-            string[] authvalues = authstring.Split(new string[] { ":" }, StringSplitOptions.RemoveEmptyEntries);
+            var authvalues = authstring.Split(new string[] { ":" }, StringSplitOptions.RemoveEmptyEntries);
             if (authvalues.Length < 2)
                 return false;
 
@@ -82,7 +82,7 @@ namespace Neo.Plugins
 
         private static JObject CreateErrorResponse(JToken id, RpcError rpcError)
         {
-            JObject response = CreateResponse(id);
+            var response = CreateResponse(id);
             response["error"] = rpcError.ToJson();
             return response;
         }
@@ -133,7 +133,7 @@ namespace Neo.Plugins
                     {
                         if (err != SslPolicyErrors.None)
                             return false;
-                        X509Certificate2 authority = chain.ChainElements[^1].Certificate;
+                        var authority = chain.ChainElements[^1].Certificate;
                         return settings.TrustedAuthorities.Contains(authority.Thumbprint);
                     };
                 });
@@ -261,15 +261,15 @@ namespace Neo.Plugins
         private async Task<JObject> ProcessRequestAsync(HttpContext context, JObject request)
         {
             if (!request.ContainsProperty("id")) return null;
-            JToken @params = request["params"] ?? new JArray();
+            var @params = request["params"] ?? new JArray();
             if (!request.ContainsProperty("method") || @params is not JArray)
             {
                 return CreateErrorResponse(request["id"], RpcError.InvalidRequest);
             }
-            JObject response = CreateResponse(request["id"]);
+            var response = CreateResponse(request["id"]);
             try
             {
-                string method = request["method"].AsString();
+                var method = request["method"].AsString();
                 (CheckAuth(context) && !settings.DisabledMethods.Contains(method)).True_Or(RpcError.AccessDenied);
                 methods.TryGetValue(method, out var func).True_Or(RpcErrorFactory.MethodNotFound(method));
                 response["result"] = func((JArray)@params) switch
@@ -300,11 +300,11 @@ namespace Neo.Plugins
 
         public void RegisterMethods(object handler)
         {
-            foreach (MethodInfo method in handler.GetType().GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance))
+            foreach (var method in handler.GetType().GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance))
             {
-                RpcMethodAttribute attribute = method.GetCustomAttribute<RpcMethodAttribute>();
+                var attribute = method.GetCustomAttribute<RpcMethodAttribute>();
                 if (attribute is null) continue;
-                string name = string.IsNullOrEmpty(attribute.Name) ? method.Name.ToLowerInvariant() : attribute.Name;
+                var name = string.IsNullOrEmpty(attribute.Name) ? method.Name.ToLowerInvariant() : attribute.Name;
                 methods[name] = method.CreateDelegate<Func<JArray, object>>(handler);
             }
         }

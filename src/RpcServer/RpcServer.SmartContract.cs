@@ -30,7 +30,7 @@ namespace Neo.Plugins
 {
     partial class RpcServer
     {
-        private readonly Dictionary<Guid, Session> sessions = new();
+        private readonly Dictionary<Guid, Session> sessions = [];
         private Timer timer;
 
         private void Initialize_SmartContract()
@@ -45,16 +45,16 @@ namespace Neo.Plugins
             Session[] toBeDestroyed;
             lock (sessions)
             {
-                toBeDestroyed = sessions.Values.ToArray();
+                toBeDestroyed = [.. sessions.Values];
                 sessions.Clear();
             }
-            foreach (Session session in toBeDestroyed)
+            foreach (var session in toBeDestroyed)
                 session.Dispose();
         }
 
         private void OnTimer(object state)
         {
-            List<(Guid Id, Session Session)> toBeDestroyed = new();
+            List<(Guid Id, Session Session)> toBeDestroyed = [];
             lock (sessions)
             {
                 foreach (var (id, session) in sessions)
@@ -87,7 +87,7 @@ namespace Neo.Plugins
                 }));
                 if (useDiagnostic)
                 {
-                    Diagnostic diagnostic = (Diagnostic)session.Engine.Diagnostic;
+                    var diagnostic = (Diagnostic)session.Engine.Diagnostic;
                     json["diagnostics"] = new JObject()
                     {
                         ["invokedcontracts"] = ToJson(diagnostic.InvocationTree.Root),
@@ -123,7 +123,7 @@ namespace Neo.Plugins
             }
             else
             {
-                Guid id = Guid.NewGuid();
+                var id = Guid.NewGuid();
                 json["session"] = id.ToString();
                 lock (sessions)
                     sessions.Add(id, session);
@@ -144,7 +144,7 @@ namespace Neo.Plugins
 
         private static JArray ToJson(IEnumerable<DataCache.Trackable> changes)
         {
-            JArray array = new();
+            JArray array = [];
             foreach (var entry in changes)
             {
                 array.Add(new JObject
@@ -159,10 +159,10 @@ namespace Neo.Plugins
 
         private static JObject ToJson(StackItem item, Session session)
         {
-            JObject json = item.ToJson();
+            var json = item.ToJson();
             if (item is InteropInterface interopInterface && interopInterface.GetInterface<object>() is IIterator iterator)
             {
-                Guid id = Guid.NewGuid();
+                var id = Guid.NewGuid();
                 session.Iterators.Add(id, iterator);
                 json["interface"] = nameof(IIterator);
                 json["id"] = id.ToString();
@@ -181,9 +181,9 @@ namespace Neo.Plugins
             {
                 Account = AddressToScriptHash(u["account"].AsString(), settings.AddressVersion),
                 Scopes = (WitnessScope)Enum.Parse(typeof(WitnessScope), u["scopes"]?.AsString()),
-                AllowedContracts = ((JArray)u["allowedcontracts"])?.Select(p => UInt160.Parse(p.AsString())).ToArray() ?? Array.Empty<UInt160>(),
-                AllowedGroups = ((JArray)u["allowedgroups"])?.Select(p => ECPoint.Parse(p.AsString(), ECCurve.Secp256r1)).ToArray() ?? Array.Empty<ECPoint>(),
-                Rules = ((JArray)u["rules"])?.Select(r => WitnessRule.FromJson((JObject)r)).ToArray() ?? Array.Empty<WitnessRule>(),
+                AllowedContracts = ((JArray)u["allowedcontracts"])?.Select(p => UInt160.Parse(p.AsString())).ToArray() ?? [],
+                AllowedGroups = ((JArray)u["allowedgroups"])?.Select(p => ECPoint.Parse(p.AsString(), ECCurve.Secp256r1)).ToArray() ?? [],
+                Rules = ((JArray)u["rules"])?.Select(r => WitnessRule.FromJson((JObject)r)).ToArray() ?? [],
             }).ToArray();
 
             // Validate format
@@ -215,11 +215,11 @@ namespace Neo.Plugins
         protected virtual JToken InvokeFunction(JArray _params)
         {
             UInt160 script_hash = Result.Ok_Or(() => UInt160.Parse(_params[0].AsString()), RpcError.InvalidParams.WithData($"Invalid script hash {nameof(script_hash)}"));
-            string operation = Result.Ok_Or(() => _params[1].AsString(), RpcError.InvalidParams);
-            ContractParameter[] args = _params.Count >= 3 ? ((JArray)_params[2]).Select(p => ContractParameter.FromJson((JObject)p)).ToArray() : System.Array.Empty<ContractParameter>();
-            Signer[] signers = _params.Count >= 4 ? SignersFromJson((JArray)_params[3], system.Settings) : null;
-            Witness[] witnesses = _params.Count >= 4 ? WitnessesFromJson((JArray)_params[3]) : null;
-            bool useDiagnostic = _params.Count >= 5 && _params[4].GetBoolean();
+            var operation = Result.Ok_Or(() => _params[1].AsString(), RpcError.InvalidParams);
+            var args = _params.Count >= 3 ? ((JArray)_params[2]).Select(p => ContractParameter.FromJson((JObject)p)).ToArray() : [];
+            var signers = _params.Count >= 4 ? SignersFromJson((JArray)_params[3], system.Settings) : null;
+            var witnesses = _params.Count >= 4 ? WitnessesFromJson((JArray)_params[3]) : null;
+            var useDiagnostic = _params.Count >= 5 && _params[4].GetBoolean();
 
             byte[] script;
             using (ScriptBuilder sb = new())
@@ -232,10 +232,10 @@ namespace Neo.Plugins
         [RpcMethod]
         protected virtual JToken InvokeScript(JArray _params)
         {
-            byte[] script = Result.Ok_Or(() => Convert.FromBase64String(_params[0].AsString()), RpcError.InvalidParams);
-            Signer[] signers = _params.Count >= 2 ? SignersFromJson((JArray)_params[1], system.Settings) : null;
-            Witness[] witnesses = _params.Count >= 2 ? WitnessesFromJson((JArray)_params[1]) : null;
-            bool useDiagnostic = _params.Count >= 3 && _params[2].GetBoolean();
+            var script = Result.Ok_Or(() => Convert.FromBase64String(_params[0].AsString()), RpcError.InvalidParams);
+            var signers = _params.Count >= 2 ? SignersFromJson((JArray)_params[1], system.Settings) : null;
+            var witnesses = _params.Count >= 2 ? WitnessesFromJson((JArray)_params[1]) : null;
+            var useDiagnostic = _params.Count >= 3 && _params[2].GetBoolean();
             return GetInvokeResult(script, signers, witnesses, useDiagnostic);
         }
 
@@ -245,7 +245,7 @@ namespace Neo.Plugins
             settings.SessionEnabled.True_Or(RpcError.SessionsDisabled);
             Guid sid = Result.Ok_Or(() => Guid.Parse(_params[0].GetString()), RpcError.InvalidParams.WithData($"Invalid session id {nameof(sid)}"));
             Guid iid = Result.Ok_Or(() => Guid.Parse(_params[1].GetString()), RpcError.InvalidParams.WithData($"Invliad iterator id {nameof(iid)}"));
-            int count = _params[2].GetInt32();
+            var count = _params[2].GetInt32();
             Result.True_Or(() => count > settings.MaxIteratorResultItems, RpcError.InvalidParams.WithData($"Invalid iterator items count {nameof(count)}"));
             Session session;
             lock (sessions)
@@ -253,8 +253,8 @@ namespace Neo.Plugins
                 session = Result.Ok_Or(() => sessions[sid], RpcError.UnknownSession);
                 session.ResetExpiration();
             }
-            IIterator iterator = Result.Ok_Or(() => session.Iterators[iid], RpcError.UnknownIterator);
-            JArray json = new();
+            var iterator = Result.Ok_Or(() => session.Iterators[iid], RpcError.UnknownIterator);
+            JArray json = [];
             while (count-- > 0 && iterator.Next())
                 json.Add(iterator.Value(null).ToJson());
             return json;
@@ -264,7 +264,7 @@ namespace Neo.Plugins
         protected virtual JToken TerminateSession(JArray _params)
         {
             settings.SessionEnabled.True_Or(RpcError.SessionsDisabled);
-            Guid sid = Result.Ok_Or(() => Guid.Parse(_params[0].GetString()), RpcError.InvalidParams.WithData("Invalid session id"));
+            var sid = Result.Ok_Or(() => Guid.Parse(_params[0].GetString()), RpcError.InvalidParams.WithData("Invalid session id"));
 
             Session session = null;
             bool result;
@@ -281,7 +281,7 @@ namespace Neo.Plugins
         {
             string address = Result.Ok_Or(() => _params[0].AsString(), RpcError.InvalidParams.WithData($"Invalid address {nameof(address)}"));
             JObject json = new();
-            UInt160 script_hash = Result.Ok_Or(() => AddressToScriptHash(address, system.Settings.AddressVersion), RpcError.InvalidParams);
+            var script_hash = Result.Ok_Or(() => AddressToScriptHash(address, system.Settings.AddressVersion), RpcError.InvalidParams);
 
             var snapshot = system.StoreView;
             json["unclaimed"] = NativeContract.NEO.UnclaimedGas(snapshot, script_hash, NativeContract.Ledger.CurrentIndex(snapshot) + 1).ToString();

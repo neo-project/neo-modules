@@ -20,14 +20,14 @@ namespace Neo.Plugins
         public override string Description => "Enables RPC for the node";
 
         private Settings settings;
-        private static readonly Dictionary<uint, RpcServer> servers = new();
-        private static readonly Dictionary<uint, List<object>> handlers = new();
+        private static readonly Dictionary<uint, RpcServer> servers = [];
+        private static readonly Dictionary<uint, List<object>> handlers = [];
 
         protected override void Configure()
         {
             settings = new Settings(GetConfiguration());
-            foreach (RpcServerSettings s in settings.Servers)
-                if (servers.TryGetValue(s.Network, out RpcServer server))
+            foreach (var s in settings.Servers)
+                if (servers.TryGetValue(s.Network, out var server))
                     server.UpdateSettings(s);
         }
 
@@ -40,7 +40,7 @@ namespace Neo.Plugins
 
         protected override void OnSystemLoaded(NeoSystem system)
         {
-            RpcServerSettings s = settings.Servers.FirstOrDefault(p => p.Network == system.Settings.Network);
+            var s = settings.Servers.FirstOrDefault(p => p.Network == system.Settings.Network);
             if (s is null) return;
 
             if (s.EnableCors && string.IsNullOrEmpty(s.RpcUser) == false && s.AllowOrigins.Length == 0)
@@ -69,14 +69,14 @@ namespace Neo.Plugins
 
         public static void RegisterMethods(object handler, uint network)
         {
-            if (servers.TryGetValue(network, out RpcServer server))
+            if (servers.TryGetValue(network, out var server))
             {
                 server.RegisterMethods(handler);
                 return;
             }
             if (!handlers.TryGetValue(network, out var list))
             {
-                list = new List<object>();
+                list = [];
                 handlers.Add(network, list);
             }
             list.Add(handler);

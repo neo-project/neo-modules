@@ -15,7 +15,7 @@ namespace Neo.Plugins
 {
     class TreeNode<T>
     {
-        private readonly List<TreeNode<T>> children = new();
+        private readonly List<TreeNode<T>> children = [];
 
         public T Item { get; }
         public TreeNode<T> Parent { get; }
@@ -38,7 +38,7 @@ namespace Neo.Plugins
         {
             yield return Item;
             foreach (var child in children)
-                foreach (T item in child.GetItems())
+                foreach (var item in child.GetItems())
                     yield return item;
         }
     }

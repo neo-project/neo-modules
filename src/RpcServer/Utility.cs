@@ -20,14 +20,14 @@ namespace Neo.Plugins
     {
         public static JObject BlockToJson(Block block, ProtocolSettings settings)
         {
-            JObject json = block.ToJson(settings);
+            var json = block.ToJson(settings);
             json["tx"] = block.Transactions.Select(p => TransactionToJson(p, settings)).ToArray();
             return json;
         }
 
         public static JObject TransactionToJson(Transaction tx, ProtocolSettings settings)
         {
-            JObject json = tx.ToJson(settings);
+            var json = tx.ToJson(settings);
             json["sysfee"] = tx.SystemFee.ToString();
             json["netfee"] = tx.NetworkFee.ToString();
             return json;

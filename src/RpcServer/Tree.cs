@@ -29,7 +29,7 @@ namespace Neo.Plugins
         public IEnumerable<T> GetItems()
         {
             if (Root is null) yield break;
-            foreach (T item in Root.GetItems())
+            foreach (var item in Root.GetItems())
                 yield return item;
         }
     }

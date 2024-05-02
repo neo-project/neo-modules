@@ -66,8 +66,8 @@ namespace Neo.Plugins
         protected virtual JToken DumpPrivKey(JArray _params)
         {
             CheckWallet();
-            UInt160 scriptHash = AddressToScriptHash(_params[0].AsString(), system.Settings.AddressVersion);
-            WalletAccount account = wallet.GetAccount(scriptHash);
+            var scriptHash = AddressToScriptHash(_params[0].AsString(), system.Settings.AddressVersion);
+            var account = wallet.GetAccount(scriptHash);
             return account.GetKey().Export();
         }
 
@@ -75,7 +75,7 @@ namespace Neo.Plugins
         protected virtual JToken GetNewAddress(JArray _params)
         {
             CheckWallet();
-            WalletAccount account = wallet.CreateAccount();
+            var account = wallet.CreateAccount();
             if (wallet is NEP6Wallet nep6)
                 nep6.Save();
             return account.Address;
@@ -85,7 +85,7 @@ namespace Neo.Plugins
         protected virtual JToken GetWalletBalance(JArray _params)
         {
             CheckWallet();
-            UInt160 asset_id = UInt160.Parse(_params[0].AsString());
+            var asset_id = UInt160.Parse(_params[0].AsString());
             JObject json = new();
             json["balance"] = wallet.GetAvailable(system.StoreView, asset_id).Value.ToString();
             return json;
@@ -95,11 +95,11 @@ namespace Neo.Plugins
         protected virtual JToken GetWalletUnclaimedGas(JArray _params)
         {
             CheckWallet();
-            BigInteger gas = BigInteger.Zero;
+            var gas = BigInteger.Zero;
             using (var snapshot = system.GetSnapshot())
             {
-                uint height = NativeContract.Ledger.CurrentIndex(snapshot) + 1;
-                foreach (UInt160 account in wallet.GetAccounts().Select(p => p.ScriptHash))
+                var height = NativeContract.Ledger.CurrentIndex(snapshot) + 1;
+                foreach (var account in wallet.GetAccounts().Select(p => p.ScriptHash))
                     gas += NativeContract.NEO.UnclaimedGas(snapshot, account, height);
             }
             return gas.ToString();
@@ -109,8 +109,8 @@ namespace Neo.Plugins
         protected virtual JToken ImportPrivKey(JArray _params)
         {
             CheckWallet();
-            string privkey = _params[0].AsString();
-            WalletAccount account = wallet.Import(privkey);
+            var privkey = _params[0].AsString();
+            var account = wallet.Import(privkey);
             if (wallet is NEP6Wallet nep6wallet)
                 nep6wallet.Save();
             return new JObject
@@ -153,8 +153,8 @@ namespace Neo.Plugins
         [RpcMethod]
         protected virtual JToken OpenWallet(JArray _params)
         {
-            string path = _params[0].AsString();
-            string password = _params[1].AsString();
+            var path = _params[0].AsString();
+            var password = _params[1].AsString();
             File.Exists(path).True_Or(RpcError.WalletNotFound);
             wallet = Wallet.Open(path, password, system.Settings).NotNull_Or(RpcError.WalletNotSupported);
             return true;
@@ -164,7 +164,7 @@ namespace Neo.Plugins
         {
             if (wallet == null || signers == null || signers.Length == 0) return;
 
-            UInt160 sender = signers[0].Account;
+            var sender = signers[0].Account;
             Transaction tx;
             try
             {
@@ -192,24 +192,24 @@ namespace Neo.Plugins
         protected virtual JToken SendFrom(JArray _params)
         {
             CheckWallet();
-            UInt160 assetId = UInt160.Parse(_params[0].AsString());
-            UInt160 from = AddressToScriptHash(_params[1].AsString(), system.Settings.AddressVersion);
-            UInt160 to = AddressToScriptHash(_params[2].AsString(), system.Settings.AddressVersion);
+            var assetId = UInt160.Parse(_params[0].AsString());
+            var from = AddressToScriptHash(_params[1].AsString(), system.Settings.AddressVersion);
+            var to = AddressToScriptHash(_params[2].AsString(), system.Settings.AddressVersion);
             using var snapshot = system.GetSnapshot();
             AssetDescriptor descriptor = new(snapshot, system.Settings, assetId);
             BigDecimal amount = new(BigInteger.Parse(_params[3].AsString()), descriptor.Decimals);
             (amount.Sign > 0).True_Or(RpcErrorFactory.InvalidParams("Amount can't be negative."));
-            Signer[] signers = _params.Count >= 5 ? ((JArray)_params[4]).Select(p => new Signer() { Account = AddressToScriptHash(p.AsString(), system.Settings.AddressVersion), Scopes = WitnessScope.CalledByEntry }).ToArray() : null;
+            var signers = _params.Count >= 5 ? ((JArray)_params[4]).Select(p => new Signer() { Account = AddressToScriptHash(p.AsString(), system.Settings.AddressVersion), Scopes = WitnessScope.CalledByEntry }).ToArray() : null;
 
-            Transaction tx = wallet.MakeTransaction(snapshot, new[]
-            {
+            var tx = wallet.MakeTransaction(snapshot,
+            [
                 new TransferOutput
                 {
                     AssetId = assetId,
                     Value = amount,
                     ScriptHash = to
                 }
-            }, from, signers).NotNull_Or(RpcError.InsufficientFunds);
+            ], from, signers).NotNull_Or(RpcError.InsufficientFunds);
 
             ContractParametersContext transContext = new(snapshot, tx, settings.Network);
             wallet.Sign(transContext);
@@ -218,7 +218,7 @@ namespace Neo.Plugins
             tx.Witnesses = transContext.GetWitnesses();
             if (tx.Size > 1024)
             {
-                long calFee = tx.Size * NativeContract.Policy.GetFeePerByte(snapshot) + 100000;
+                var calFee = tx.Size * NativeContract.Policy.GetFeePerByte(snapshot) + 100000;
                 if (tx.NetworkFee < calFee)
                     tx.NetworkFee = calFee;
             }
@@ -230,22 +230,22 @@ namespace Neo.Plugins
         protected virtual JToken SendMany(JArray _params)
         {
             CheckWallet();
-            int to_start = 0;
+            var to_start = 0;
             UInt160 from = null;
             if (_params[0] is JString)
             {
                 from = AddressToScriptHash(_params[0].AsString(), system.Settings.AddressVersion);
                 to_start = 1;
             }
-            JArray to = Result.Ok_Or(() => (JArray)_params[to_start], RpcError.InvalidParams.WithData($"Invalid 'to' parameter: {_params[to_start]}"));
+            var to = Result.Ok_Or(() => (JArray)_params[to_start], RpcError.InvalidParams.WithData($"Invalid 'to' parameter: {_params[to_start]}"));
             (to.Count != 0).True_Or(RpcErrorFactory.InvalidParams("Argument 'to' can't be empty."));
-            Signer[] signers = _params.Count >= to_start + 2 ? ((JArray)_params[to_start + 1]).Select(p => new Signer() { Account = AddressToScriptHash(p.AsString(), system.Settings.AddressVersion), Scopes = WitnessScope.CalledByEntry }).ToArray() : null;
+            var signers = _params.Count >= to_start + 2 ? ((JArray)_params[to_start + 1]).Select(p => new Signer() { Account = AddressToScriptHash(p.AsString(), system.Settings.AddressVersion), Scopes = WitnessScope.CalledByEntry }).ToArray() : null;
 
-            TransferOutput[] outputs = new TransferOutput[to.Count];
+            var outputs = new TransferOutput[to.Count];
             using var snapshot = system.GetSnapshot();
-            for (int i = 0; i < to.Count; i++)
+            for (var i = 0; i < to.Count; i++)
             {
-                UInt160 asset_id = UInt160.Parse(to[i]["asset"].AsString());
+                var asset_id = UInt160.Parse(to[i]["asset"].AsString());
                 AssetDescriptor descriptor = new(snapshot, system.Settings, asset_id);
                 outputs[i] = new TransferOutput
                 {
@@ -255,7 +255,7 @@ namespace Neo.Plugins
                 };
                 (outputs[i].Value.Sign > 0).True_Or(RpcErrorFactory.InvalidParams($"Amount of '{asset_id}' can't be negative."));
             }
-            Transaction tx = wallet.MakeTransaction(snapshot, outputs, from, signers).NotNull_Or(RpcError.InsufficientFunds);
+            var tx = wallet.MakeTransaction(snapshot, outputs, from, signers).NotNull_Or(RpcError.InsufficientFunds);
 
             ContractParametersContext transContext = new(snapshot, tx, settings.Network);
             wallet.Sign(transContext);
@@ -264,7 +264,7 @@ namespace Neo.Plugins
             tx.Witnesses = transContext.GetWitnesses();
             if (tx.Size > 1024)
             {
-                long calFee = tx.Size * NativeContract.Policy.GetFeePerByte(snapshot) + 100000;
+                var calFee = tx.Size * NativeContract.Policy.GetFeePerByte(snapshot) + 100000;
                 if (tx.NetworkFee < calFee)
                     tx.NetworkFee = calFee;
             }
@@ -276,21 +276,21 @@ namespace Neo.Plugins
         protected virtual JToken SendToAddress(JArray _params)
         {
             CheckWallet();
-            UInt160 assetId = Result.Ok_Or(() => UInt160.Parse(_params[0].AsString()), RpcError.InvalidParams.WithData($"Invalid asset hash: {_params[0]}"));
-            UInt160 to = AddressToScriptHash(_params[1].AsString(), system.Settings.AddressVersion);
+            var assetId = Result.Ok_Or(() => UInt160.Parse(_params[0].AsString()), RpcError.InvalidParams.WithData($"Invalid asset hash: {_params[0]}"));
+            var to = AddressToScriptHash(_params[1].AsString(), system.Settings.AddressVersion);
             using var snapshot = system.GetSnapshot();
             AssetDescriptor descriptor = new(snapshot, system.Settings, assetId);
             BigDecimal amount = new(BigInteger.Parse(_params[2].AsString()), descriptor.Decimals);
             (amount.Sign > 0).True_Or(RpcError.InvalidParams);
-            Transaction tx = wallet.MakeTransaction(snapshot, new[]
-            {
+            var tx = wallet.MakeTransaction(snapshot,
+            [
                 new TransferOutput
                 {
                     AssetId = assetId,
                     Value = amount,
                     ScriptHash = to
                 }
-            }).NotNull_Or(RpcError.InsufficientFunds);
+            ]).NotNull_Or(RpcError.InsufficientFunds);
 
             ContractParametersContext transContext = new(snapshot, tx, settings.Network);
             wallet.Sign(transContext);
@@ -299,7 +299,7 @@ namespace Neo.Plugins
             tx.Witnesses = transContext.GetWitnesses();
             if (tx.Size > 1024)
             {
-                long calFee = tx.Size * NativeContract.Policy.GetFeePerByte(snapshot) + 100000;
+                var calFee = tx.Size * NativeContract.Policy.GetFeePerByte(snapshot) + 100000;
                 if (tx.NetworkFee < calFee)
                     tx.NetworkFee = calFee;
             }
@@ -315,18 +315,18 @@ namespace Neo.Plugins
             NativeContract.Ledger.GetTransactionState(system.StoreView, txid).Null_Or(RpcErrorFactory.AlreadyExists("This tx is already confirmed, can't be cancelled."));
 
             var conflict = new TransactionAttribute[] { new Conflicts() { Hash = txid } };
-            Signer[] signers = _params.Count >= 2 ? ((JArray)_params[1]).Select(j => new Signer() { Account = AddressToScriptHash(j.AsString(), system.Settings.AddressVersion), Scopes = WitnessScope.None }).ToArray() : Array.Empty<Signer>();
+            var signers = _params.Count >= 2 ? ((JArray)_params[1]).Select(j => new Signer() { Account = AddressToScriptHash(j.AsString(), system.Settings.AddressVersion), Scopes = WitnessScope.None }).ToArray() : [];
             (!signers.Any()).True_Or(RpcErrorFactory.BadRequest("No signer."));
-            Transaction tx = new Transaction
+            var tx = new Transaction
             {
                 Signers = signers,
                 Attributes = conflict,
-                Witnesses = Array.Empty<Witness>(),
+                Witnesses = [],
             };
 
             tx = Result.Ok_Or(() => wallet.MakeTransaction(system.StoreView, new[] { (byte)OpCode.RET }, signers[0].Account, signers, conflict), RpcError.InsufficientFunds, true);
 
-            if (system.MemPool.TryGetValue(txid, out Transaction conflictTx))
+            if (system.MemPool.TryGetValue(txid, out var conflictTx))
             {
                 tx.NetworkFee = Math.Max(tx.NetworkFee, conflictTx.NetworkFee) + 1;
             }
@@ -334,7 +334,7 @@ namespace Neo.Plugins
             {
                 var extraFee = _params[2].AsString();
                 AssetDescriptor descriptor = new(system.StoreView, system.Settings, NativeContract.GAS.Hash);
-                (BigDecimal.TryParse(extraFee, descriptor.Decimals, out BigDecimal decimalExtraFee) && decimalExtraFee.Sign > 0).True_Or(RpcErrorFactory.InvalidParams("Incorrect amount format."));
+                (BigDecimal.TryParse(extraFee, descriptor.Decimals, out var decimalExtraFee) && decimalExtraFee.Sign > 0).True_Or(RpcErrorFactory.InvalidParams("Incorrect amount format."));
 
                 tx.NetworkFee += (long)decimalExtraFee.Value;
             };
@@ -344,10 +344,10 @@ namespace Neo.Plugins
         [RpcMethod]
         protected virtual JToken InvokeContractVerify(JArray _params)
         {
-            UInt160 script_hash = Result.Ok_Or(() => UInt160.Parse(_params[0].AsString()), RpcError.InvalidParams.WithData($"Invalid script hash: {_params[0]}"));
-            ContractParameter[] args = _params.Count >= 2 ? ((JArray)_params[1]).Select(p => ContractParameter.FromJson((JObject)p)).ToArray() : Array.Empty<ContractParameter>();
-            Signer[] signers = _params.Count >= 3 ? SignersFromJson((JArray)_params[2], system.Settings) : null;
-            Witness[] witnesses = _params.Count >= 3 ? WitnessesFromJson((JArray)_params[2]) : null;
+            var script_hash = Result.Ok_Or(() => UInt160.Parse(_params[0].AsString()), RpcError.InvalidParams.WithData($"Invalid script hash: {_params[0]}"));
+            var args = _params.Count >= 2 ? ((JArray)_params[1]).Select(p => ContractParameter.FromJson((JObject)p)).ToArray() : [];
+            var signers = _params.Count >= 3 ? SignersFromJson((JArray)_params[2], system.Settings) : null;
+            var witnesses = _params.Count >= 3 ? WitnessesFromJson((JArray)_params[2]) : null;
             return GetVerificationResult(script_hash, args, signers, witnesses);
         }
 
@@ -359,23 +359,23 @@ namespace Neo.Plugins
             (md.ReturnType == ContractParameterType.Boolean).True_Or(RpcErrorFactory.InvalidContractVerification("The verify method doesn't return boolean value."));
             Transaction tx = new()
             {
-                Signers = signers ?? new Signer[] { new() { Account = scriptHash } },
-                Attributes = Array.Empty<TransactionAttribute>(),
+                Signers = signers ?? [new() { Account = scriptHash }],
+                Attributes = [],
                 Witnesses = witnesses,
                 Script = new[] { (byte)OpCode.RET }
             };
-            using ApplicationEngine engine = ApplicationEngine.Create(TriggerType.Verification, tx, snapshot.CreateSnapshot(), settings: system.Settings);
+            using var engine = ApplicationEngine.Create(TriggerType.Verification, tx, snapshot.CreateSnapshot(), settings: system.Settings);
             engine.LoadContract(contract, md, CallFlags.ReadOnly);
 
             var invocationScript = Array.Empty<byte>();
             if (args.Length > 0)
             {
                 using ScriptBuilder sb = new();
-                for (int i = args.Length - 1; i >= 0; i--)
+                for (var i = args.Length - 1; i >= 0; i--)
                     sb.EmitPush(args[i]);
 
                 invocationScript = sb.ToArray();
-                tx.Witnesses ??= new Witness[] { new() { InvocationScript = invocationScript } };
+                tx.Witnesses ??= [new() { InvocationScript = invocationScript }];
                 engine.LoadScript(new Script(invocationScript), configureState: p => p.CallFlags = CallFlags.None);
             }
             JObject json = new();
