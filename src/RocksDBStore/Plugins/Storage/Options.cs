@@ -22,7 +22,7 @@ namespace Neo.Plugins.Storage
 
         public static DbOptions CreateDbOptions()
         {
-            DbOptions options = new DbOptions();
+            var options = new DbOptions();
             options.SetCreateMissingColumnFamilies(true);
             options.SetCreateIfMissing(true);
             options.SetErrorIfExists(false);
