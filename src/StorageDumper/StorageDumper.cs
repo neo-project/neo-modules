@@ -21,7 +21,7 @@ namespace Neo.Plugins
 {
     public class StorageDumper : Plugin
     {
-        private readonly Dictionary<uint, NeoSystem> systems = new Dictionary<uint, NeoSystem>();
+        private readonly Dictionary<uint, NeoSystem> systems = [];
 
         private StreamWriter _writer;
         private JObject _currentBlock;
@@ -59,7 +59,7 @@ namespace Neo.Plugins
         private void OnDumpStorage(uint network, UInt160? contractHash = null)
         {
             if (!systems.ContainsKey(network)) throw new InvalidOperationException("invalid network");
-            string path = $"dump_{network}.json";
+            var path = $"dump_{network}.json";
             byte[]? prefix = null;
             if (contractHash is not null)
             {
@@ -68,7 +68,7 @@ namespace Neo.Plugins
                 prefix = BitConverter.GetBytes(contract.Id);
             }
             var states = systems[network].StoreView.Find(prefix);
-            JArray array = new JArray(states.Where(p => !Settings.Default.Exclude.Contains(p.Key.Id)).Select(p => new JObject
+            var array = new JArray(states.Where(p => !Settings.Default.Exclude.Contains(p.Key.Id)).Select(p => new JObject
             {
                 ["key"] = Convert.ToBase64String(p.Key.ToArray()),
                 ["value"] = Convert.ToBase64String(p.Value.ToArray())
@@ -88,16 +88,16 @@ namespace Neo.Plugins
 
         private void OnPersistStorage(uint network, DataCache snapshot)
         {
-            uint blockIndex = NativeContract.Ledger.CurrentIndex(snapshot);
+            var blockIndex = NativeContract.Ledger.CurrentIndex(snapshot);
             if (blockIndex >= Settings.Default.HeightToBegin)
             {
-                JArray array = new JArray();
+                JArray array = [];
 
                 foreach (var trackable in snapshot.GetChangeSet())
                 {
                     if (Settings.Default.Exclude.Contains(trackable.Key.Id))
                         continue;
-                    JObject state = new JObject();
+                    var state = new JObject();
                     switch (trackable.State)
                     {
                         case TrackState.Added:
@@ -119,7 +119,7 @@ namespace Neo.Plugins
                     array.Add(state);
                 }
 
-                JObject bs_item = new JObject();
+                var bs_item = new JObject();
                 bs_item["block"] = blockIndex;
                 bs_item["size"] = array.Count;
                 bs_item["storage"] = array;
@@ -144,11 +144,11 @@ namespace Neo.Plugins
 
         private void InitFileWriter(uint network, DataCache snapshot)
         {
-            uint blockIndex = NativeContract.Ledger.CurrentIndex(snapshot);
+            var blockIndex = NativeContract.Ledger.CurrentIndex(snapshot);
             if (_writer == null
                 || blockIndex % Settings.Default.BlockCacheSize == 0)
             {
-                string path = GetOrCreateDirectory(network, blockIndex);
+                var path = GetOrCreateDirectory(network, blockIndex);
                 var filepart = (blockIndex / Settings.Default.BlockCacheSize) * Settings.Default.BlockCacheSize;
                 path = $"{path}/dump-block-{filepart}.dump";
                 if (_writer != null)
@@ -161,7 +161,7 @@ namespace Neo.Plugins
 
         private string GetOrCreateDirectory(uint network, uint blockIndex)
         {
-            string dirPathWithBlock = GetDirectoryPath(network, blockIndex);
+            var dirPathWithBlock = GetDirectoryPath(network, blockIndex);
             if (_lastCreateDirectory != dirPathWithBlock)
             {
                 Directory.CreateDirectory(dirPathWithBlock);
@@ -174,7 +174,7 @@ namespace Neo.Plugins
         {
             //Default Parameter
             uint storagePerFolder = 100000;
-            uint folder = (blockIndex / storagePerFolder) * storagePerFolder;
+            var folder = (blockIndex / storagePerFolder) * storagePerFolder;
             return $"./StorageDumper_{network}/BlockStorage_{folder}";
         }
 
