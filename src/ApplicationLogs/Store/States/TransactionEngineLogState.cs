@@ -32,16 +32,16 @@ namespace Neo.Plugins.Store.States
         public virtual void Deserialize(ref MemoryReader reader)
         {
             // It should be safe because it filled from a transaction's logs.
-            uint aLen = reader.ReadUInt32();
+            var aLen = reader.ReadUInt32();
             LogIds = new Guid[aLen];
-            for (int i = 0; i < aLen; i++)
+            for (var i = 0; i < aLen; i++)
                 LogIds[i] = new Guid(reader.ReadVarMemory().Span);
         }
 
         public virtual void Serialize(BinaryWriter writer)
         {
             writer.Write((uint)LogIds.Length);
-            for (int i = 0; i < LogIds.Length; i++)
+            for (var i = 0; i < LogIds.Length; i++)
                 writer.WriteVarBytes(LogIds[i].ToByteArray());
         }
 

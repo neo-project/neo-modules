@@ -47,9 +47,9 @@ namespace ApplicationLogs.Store.States
             GasConsumed = reader.ReadInt64();
 
             // It should be safe because it filled from a transaction's stack.
-            uint aLen = reader.ReadUInt32();
+            var aLen = reader.ReadUInt32();
             StackItemIds = new Guid[aLen];
-            for (int i = 0; i < aLen; i++)
+            for (var i = 0; i < aLen; i++)
                 StackItemIds[i] = new Guid(reader.ReadVarMemory().Span);
         }
 
@@ -60,7 +60,7 @@ namespace ApplicationLogs.Store.States
             writer.Write(GasConsumed);
 
             writer.Write((uint)StackItemIds.Length);
-            for (int i = 0; i < StackItemIds.Length; i++)
+            for (var i = 0; i < StackItemIds.Length; i++)
                 writer.WriteVarBytes(StackItemIds[i].ToByteArray());
         }
 

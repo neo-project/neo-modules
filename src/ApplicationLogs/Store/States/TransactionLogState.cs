@@ -33,16 +33,16 @@ namespace ApplicationLogs.Store.States
         public virtual void Deserialize(ref MemoryReader reader)
         {
             // It should be safe because it filled from a transaction's notifications.
-            uint aLen = reader.ReadUInt32();
+            var aLen = reader.ReadUInt32();
             NotifyLogIds = new Guid[aLen];
-            for (int i = 0; i < aLen; i++)
+            for (var i = 0; i < aLen; i++)
                 NotifyLogIds[i] = new Guid(reader.ReadVarMemory().Span);
         }
 
         public virtual void Serialize(BinaryWriter writer)
         {
             writer.Write((uint)NotifyLogIds.Length);
-            for (int i = 0; i < NotifyLogIds.Length; i++)
+            for (var i = 0; i < NotifyLogIds.Length; i++)
                 writer.WriteVarBytes(NotifyLogIds[i].ToByteArray());
         }
 

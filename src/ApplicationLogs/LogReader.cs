@@ -42,7 +42,7 @@ namespace Neo.Plugins
 
         public LogReader()
         {
-            _logEvents = new();
+            _logEvents = [];
             Blockchain.Committing += OnCommitting;
             Blockchain.Committed += OnCommitted;
         }
@@ -69,7 +69,7 @@ namespace Neo.Plugins
         {
             if (system.Settings.Network != Settings.Default.Network)
                 return;
-            string path = string.Format(Settings.Default.Path, Settings.Default.Network.ToString("X8"));
+            var path = string.Format(Settings.Default.Path, Settings.Default.Network.ToString("X8"));
             var store = system.LoadStore(GetFullPath(path));
             _neostore = new NeoStore(store);
             _neosystem = system;
@@ -99,7 +99,7 @@ namespace Neo.Plugins
                 if (_params.Count >= 2 && Enum.TryParse(_params[1].AsString(), true, out TriggerType triggerType))
                 {
                     var executions = raw["executions"] as JArray;
-                    for (int i = 0; i < executions.Count;)
+                    for (var i = 0; i < executions.Count;)
                     {
                         if (executions[i]["trigger"].AsString().Equals(triggerType.ToString(), StringComparison.OrdinalIgnoreCase) == false)
                             executions.RemoveAt(i);
@@ -255,7 +255,7 @@ namespace Neo.Plugins
             else
             {
                 ConsoleHelper.Info("Stack: ");
-                for (int i = 0; i < model.Stack.Length; i++)
+                for (var i = 0; i < model.Stack.Length; i++)
                     ConsoleHelper.Info($"  {i}: ", $"{model.Stack[i].ToJson()}");
             }
             if (model.Notifications.Length == 0)
@@ -269,7 +269,7 @@ namespace Neo.Plugins
                     ConsoleHelper.Info("  ScriptHash: ", $"{notifyItem.ScriptHash}");
                     ConsoleHelper.Info("  Event Name: ", $"{notifyItem.EventName}");
                     ConsoleHelper.Info("  State Parameters:");
-                    for (int i = 0; i < notifyItem.State.Length; i++)
+                    for (var i = 0; i < notifyItem.State.Length; i++)
                         ConsoleHelper.Info($"    {GetMethodParameterName(notifyItem.ScriptHash, notifyItem.EventName, i)}: ", $"{notifyItem.State[i].ToJson()}");
                 }
             }
@@ -298,7 +298,7 @@ namespace Neo.Plugins
                 ConsoleHelper.Info();
                 ConsoleHelper.Info("  Event Name:  ", $"{notifyItem.EventName}");
                 ConsoleHelper.Info("  State Parameters:");
-                for (int i = 0; i < notifyItem.State.Length; i++)
+                for (var i = 0; i < notifyItem.State.Length; i++)
                     ConsoleHelper.Info($"    {GetMethodParameterName(notifyItem.ScriptHash, notifyItem.EventName, i)}: ", $"{notifyItem.State[i].ToJson()}");
                 ConsoleHelper.Info("--------------------------------");
             }
