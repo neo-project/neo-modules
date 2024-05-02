@@ -237,7 +237,7 @@ namespace Neo.Network.RPC.Tests
         [TestMethod]
         public async Task TestAddWitness()
         {
-            // Cosigner as contract scripthash
+            // Cosigner as contract ScriptHash
             Signer[] signers =
             [
                 new Signer

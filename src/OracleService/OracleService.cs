@@ -21,7 +21,6 @@ using Neo.Network.P2P;
 using Neo.Network.P2P.Payloads;
 using Neo.Persistence;
 using Neo.SmartContract;
-using Neo.SmartContract.Manifest;
 using Neo.SmartContract.Native;
 using Neo.VM;
 using Neo.Wallets;
@@ -175,7 +174,7 @@ namespace Neo.Plugins
                 OnStop();
         }
 
-        private async void OnTimer(object state)
+        private void OnTimer(object state)
         {
             try
             {
@@ -198,7 +197,7 @@ namespace Neo.Plugins
                     }
                 }
 
-                await Task.WhenAll(tasks);
+                Task.WhenAll(tasks).RunSynchronously();
 
                 foreach (var requestId in outOfDate)
                     pendingQueue.TryRemove(requestId, out _);
