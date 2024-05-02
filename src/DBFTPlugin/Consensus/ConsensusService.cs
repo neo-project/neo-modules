@@ -46,7 +46,7 @@ namespace Neo.Consensus
         /// This will be cleared every block (so it will not grow out of control, but is used to prevent repeatedly
         /// responding to the same message.
         /// </summary>
-        private readonly HashSet<UInt256> knownHashes = new();
+        private readonly HashSet<UInt256> knownHashes = [];
         /// <summary>
         /// This variable is only true during OnRecoveryMessageReceived
         /// </summary>
@@ -91,7 +91,7 @@ namespace Neo.Consensus
                 }
                 else
                 {
-                    TimeSpan span = neoSystem.Settings.TimePerBlock;
+                    var span = neoSystem.Settings.TimePerBlock;
                     if (block_received_index + 1 == context.Block.Index)
                     {
                         var diff = TimeProvider.Current.UtcNow - block_received_time;
@@ -204,7 +204,7 @@ namespace Neo.Consensus
 
             if (context.TransactionHashes.Length > 0)
             {
-                foreach (InvPayload payload in InvPayload.CreateGroup(InventoryType.TX, context.TransactionHashes))
+                foreach (var payload in InvPayload.CreateGroup(InventoryType.TX, context.TransactionHashes))
                     localNode.Tell(Message.Create(MessageCommand.Inv, payload));
             }
             ChangeTimer(TimeSpan.FromMilliseconds((neoSystem.Settings.MillisecondsPerBlock << (context.ViewNumber + 1)) - (context.ViewNumber == 0 ? neoSystem.Settings.MillisecondsPerBlock : 0)));
@@ -222,7 +222,7 @@ namespace Neo.Consensus
             // Request for next view is always one view more than the current context.ViewNumber
             // Nodes will not contribute for changing to a view higher than (context.ViewNumber+1), unless they are recovered
             // The latter may happen by nodes in higher views with, at least, `M` proofs
-            byte expectedView = context.ViewNumber;
+            var expectedView = context.ViewNumber;
             expectedView++;
             ChangeTimer(TimeSpan.FromMilliseconds(neoSystem.Settings.MillisecondsPerBlock << (expectedView + 1)));
             if ((context.CountCommitted + context.CountFailed) > context.F)
@@ -239,7 +239,7 @@ namespace Neo.Consensus
 
         private bool ReverifyAndProcessPayload(ExtensiblePayload payload)
         {
-            RelayResult relayResult = blockchain.Ask<RelayResult>(new Blockchain.Reverify { Inventories = new IInventory[] { payload } }).Result;
+            var relayResult = blockchain.Ask<RelayResult>(new Blockchain.Reverify { Inventories = new IInventory[] { payload } }).Result;
             if (relayResult.Result != VerifyResult.Succeed) return false;
             OnConsensusPayload(payload);
             return true;
@@ -317,7 +317,7 @@ namespace Neo.Consensus
         // this function increases existing timer (never decreases) with a value proportional to `maxDelayInBlockTimes`*`Blockchain.MillisecondsPerBlock`
         private void ExtendTimerByFactor(int maxDelayInBlockTimes)
         {
-            TimeSpan nextDelay = expected_delay - (TimeProvider.Current.UtcNow - clock_started) + TimeSpan.FromMilliseconds(maxDelayInBlockTimes * neoSystem.Settings.MillisecondsPerBlock / (double)context.M);
+            var nextDelay = expected_delay - (TimeProvider.Current.UtcNow - clock_started) + TimeSpan.FromMilliseconds(maxDelayInBlockTimes * neoSystem.Settings.MillisecondsPerBlock / (double)context.M);
             if (!context.WatchOnly && !context.ViewChanging && !context.CommitSent && (nextDelay > TimeSpan.Zero))
                 ChangeTimer(nextDelay);
         }

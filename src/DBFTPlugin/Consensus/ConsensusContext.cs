@@ -31,7 +31,7 @@ namespace Neo.Consensus
         /// <summary>
         /// Key for saving consensus state.
         /// </summary>
-        private static readonly byte[] ConsensusStateKey = { 0xf4 };
+        private static readonly byte[] ConsensusStateKey = [0xf4];
 
         public Block Block;
         public byte ViewNumber;
@@ -81,9 +81,9 @@ namespace Neo.Consensus
             get
             {
                 if (NativeContract.Ledger.CurrentIndex(Snapshot) == 0) return false;
-                UInt256 hash = NativeContract.Ledger.CurrentHash(Snapshot);
-                TrimmedBlock currentBlock = NativeContract.Ledger.GetTrimmedBlock(Snapshot, hash);
-                TrimmedBlock previousBlock = NativeContract.Ledger.GetTrimmedBlock(Snapshot, currentBlock.Header.PrevHash);
+                var hash = NativeContract.Ledger.CurrentHash(Snapshot);
+                var currentBlock = NativeContract.Ledger.GetTrimmedBlock(Snapshot, hash);
+                var previousBlock = NativeContract.Ledger.GetTrimmedBlock(Snapshot, currentBlock.Header.PrevHash);
                 return currentBlock.Header.NextConsensus != previousBlock.Header.NextConsensus;
             }
         }
@@ -114,15 +114,15 @@ namespace Neo.Consensus
         {
             this.wallet = wallet;
             this.neoSystem = neoSystem;
-            this.dbftSettings = settings;
-            this.store = neoSystem.LoadStore(settings.RecoveryLogs);
+            dbftSettings = settings;
+            store = neoSystem.LoadStore(settings.RecoveryLogs);
         }
 
         public Block CreateBlock()
         {
             EnsureHeader();
-            Contract contract = Contract.CreateMultiSigContract(M, Validators);
-            ContractParametersContext sc = new ContractParametersContext(neoSystem.StoreView, Block.Header, dbftSettings.Network);
+            var contract = Contract.CreateMultiSigContract(M, Validators);
+            var sc = new ContractParametersContext(neoSystem.StoreView, Block.Header, dbftSettings.Network);
             for (int i = 0, j = 0; i < Validators.Length && j < M; i++)
             {
                 if (GetMessage(CommitPayloads[i])?.ViewNumber != ViewNumber) continue;
@@ -136,7 +136,7 @@ namespace Neo.Consensus
 
         public ExtensiblePayload CreatePayload(ConsensusMessage message, ReadOnlyMemory<byte> invocationScript = default)
         {
-            ExtensiblePayload payload = new ExtensiblePayload
+            var payload = new ExtensiblePayload
             {
                 Category = "dBFT",
                 ValidBlockStart = 0,
@@ -167,7 +167,7 @@ namespace Neo.Consensus
 
         public bool Load()
         {
-            byte[] data = store.TryGet(ConsensusStateKey);
+            var data = store.TryGet(ConsensusStateKey);
             if (data is null || data.Length == 0) return false;
             MemoryReader reader = new(data);
             try
@@ -192,7 +192,7 @@ namespace Neo.Consensus
             {
                 Snapshot?.Dispose();
                 Snapshot = neoSystem.GetSnapshot();
-                uint height = NativeContract.Ledger.CurrentIndex(Snapshot);
+                var height = NativeContract.Ledger.CurrentIndex(Snapshot);
                 Block = new Block
                 {
                     Header = new Header
@@ -212,7 +212,7 @@ namespace Neo.Consensus
                     // Compute the expected size of the witness
                     using (ScriptBuilder sb = new())
                     {
-                        for (int x = 0; x < M; x++)
+                        for (var x = 0; x < M; x++)
                         {
                             sb.EmitPush(new byte[64]);
                         }
@@ -230,7 +230,7 @@ namespace Neo.Consensus
                 if (ValidatorsChanged || LastSeenMessage is null)
                 {
                     var previous_last_seen_message = LastSeenMessage;
-                    LastSeenMessage = new Dictionary<ECPoint, uint>();
+                    LastSeenMessage = [];
                     foreach (var validator in Validators)
                     {
                         if (previous_last_seen_message != null && previous_last_seen_message.TryGetValue(validator, out var value))
@@ -240,19 +240,19 @@ namespace Neo.Consensus
                     }
                 }
                 keyPair = null;
-                for (int i = 0; i < Validators.Length; i++)
+                for (var i = 0; i < Validators.Length; i++)
                 {
-                    WalletAccount account = wallet?.GetAccount(Validators[i]);
+                    var account = wallet?.GetAccount(Validators[i]);
                     if (account?.HasKey != true) continue;
                     MyIndex = i;
                     keyPair = account.GetKey();
                     break;
                 }
-                cachedMessages = new Dictionary<UInt256, ConsensusMessage>();
+                cachedMessages = [];
             }
             else
             {
-                for (int i = 0; i < LastChangeViewPayloads.Length; i++)
+                for (var i = 0; i < LastChangeViewPayloads.Length; i++)
                     if (GetMessage<ChangeView>(ChangeViewPayloads[i])?.NewViewNumber >= viewNumber)
                         LastChangeViewPayloads[i] = ChangeViewPayloads[i];
                     else
@@ -287,7 +287,7 @@ namespace Neo.Consensus
                 Block.Header.NextConsensus = null;
             ViewNumber = reader.ReadByte();
             TransactionHashes = reader.ReadSerializableArray<UInt256>(ushort.MaxValue);
-            Transaction[] transactions = reader.ReadSerializableArray<Transaction>(ushort.MaxValue);
+            var transactions = reader.ReadSerializableArray<Transaction>(ushort.MaxValue);
             PreparationPayloads = reader.ReadNullableArray<ExtensiblePayload>(neoSystem.Settings.ValidatorsCount);
             CommitPayloads = reader.ReadNullableArray<ExtensiblePayload>(neoSystem.Settings.ValidatorsCount);
             ChangeViewPayloads = reader.ReadNullableArray<ExtensiblePayload>(neoSystem.Settings.ValidatorsCount);
@@ -298,7 +298,7 @@ namespace Neo.Consensus
             VerificationContext = new TransactionVerificationContext();
             if (Transactions != null)
             {
-                foreach (Transaction tx in Transactions.Values)
+                foreach (var tx in Transactions.Values)
                     VerificationContext.AddTransaction(tx);
             }
         }
@@ -312,8 +312,8 @@ namespace Neo.Consensus
             writer.Write(Block.PrimaryIndex);
             writer.Write(Block.NextConsensus ?? UInt160.Zero);
             writer.Write(ViewNumber);
-            writer.Write(TransactionHashes ?? Array.Empty<UInt256>());
-            writer.Write(Transactions?.Values.ToArray() ?? Array.Empty<Transaction>());
+            writer.Write(TransactionHashes ?? []);
+            writer.Write(Transactions?.Values.ToArray() ?? []);
             writer.WriteNullableArray(PreparationPayloads);
             writer.WriteNullableArray(CommitPayloads);
             writer.WriteNullableArray(ChangeViewPayloads);

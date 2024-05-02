@@ -102,15 +102,15 @@ namespace Neo.Consensus
             context.Block.Header.Nonce = message.Nonce;
             context.TransactionHashes = message.TransactionHashes;
 
-            context.Transactions = new Dictionary<UInt256, Transaction>();
+            context.Transactions = [];
             context.VerificationContext = new TransactionVerificationContext();
-            for (int i = 0; i < context.PreparationPayloads.Length; i++)
+            for (var i = 0; i < context.PreparationPayloads.Length; i++)
                 if (context.PreparationPayloads[i] != null)
                     if (!context.GetMessage<PrepareResponse>(context.PreparationPayloads[i]).PreparationHash.Equals(payload.Hash))
                         context.PreparationPayloads[i] = null;
             context.PreparationPayloads[message.ValidatorIndex] = payload;
-            byte[] hashData = context.EnsureHeader().GetSignData(neoSystem.Settings.Network);
-            for (int i = 0; i < context.CommitPayloads.Length; i++)
+            var hashData = context.EnsureHeader().GetSignData(neoSystem.Settings.Network);
+            for (var i = 0; i < context.CommitPayloads.Length; i++)
                 if (context.GetMessage(context.CommitPayloads[i])?.ViewNumber == context.ViewNumber)
                     if (!Crypto.VerifySignature(hashData, context.GetMessage<Commit>(context.CommitPayloads[i]).Signature.Span, context.Validators[i]))
                         context.CommitPayloads[i] = null;
@@ -122,11 +122,11 @@ namespace Neo.Consensus
                 return;
             }
 
-            Dictionary<UInt256, Transaction> mempoolVerified = neoSystem.MemPool.GetVerifiedTransactions().ToDictionary(p => p.Hash);
-            List<Transaction> unverified = new List<Transaction>();
-            foreach (UInt256 hash in context.TransactionHashes)
+            var mempoolVerified = neoSystem.MemPool.GetVerifiedTransactions().ToDictionary(p => p.Hash);
+            var unverified = new List<Transaction>();
+            foreach (var hash in context.TransactionHashes)
             {
-                if (mempoolVerified.TryGetValue(hash, out Transaction tx))
+                if (mempoolVerified.TryGetValue(hash, out var tx))
                 {
                     if (NativeContract.Ledger.ContainsConflictHash(context.Snapshot, hash, tx.Signers.Select(s => s.Account), neoSystem.Settings.MaxTraceableBlocks))
                     {
@@ -150,12 +150,12 @@ namespace Neo.Consensus
                     }
                 }
             }
-            foreach (Transaction tx in unverified)
+            foreach (var tx in unverified)
                 if (!AddTransaction(tx, true))
                     return;
             if (context.Transactions.Count < context.TransactionHashes.Length)
             {
-                UInt256[] hashes = context.TransactionHashes.Where(i => !context.Transactions.ContainsKey(i)).ToArray();
+                var hashes = context.TransactionHashes.Where(i => !context.Transactions.ContainsKey(i)).ToArray();
                 taskManager.Tell(new TaskManager.RestartTasks
                 {
                     Payload = InvPayload.Create(InventoryType.TX, hashes)
@@ -199,7 +199,7 @@ namespace Neo.Consensus
 
         private void OnCommitReceived(ExtensiblePayload payload, Commit commit)
         {
-            ref ExtensiblePayload existingCommitPayload = ref context.CommitPayloads[commit.ValidatorIndex];
+            ref var existingCommitPayload = ref context.CommitPayloads[commit.ValidatorIndex];
             if (existingCommitPayload != null)
             {
                 if (existingCommitPayload.Hash != payload.Hash)
@@ -215,7 +215,7 @@ namespace Neo.Consensus
 
                 Log($"{nameof(OnCommitReceived)}: height={commit.BlockIndex} view={commit.ViewNumber} index={commit.ValidatorIndex} nc={context.CountCommitted} nf={context.CountFailed}");
 
-                byte[] hashData = context.EnsureHeader()?.GetSignData(neoSystem.Settings.Network);
+                var hashData = context.EnsureHeader()?.GetSignData(neoSystem.Settings.Network);
                 if (hashData == null)
                 {
                     existingCommitPayload = payload;
@@ -247,33 +247,33 @@ namespace Neo.Consensus
                 if (message.ViewNumber > context.ViewNumber)
                 {
                     if (context.CommitSent) return;
-                    ExtensiblePayload[] changeViewPayloads = message.GetChangeViewPayloads(context);
+                    var changeViewPayloads = message.GetChangeViewPayloads(context);
                     totalChangeViews = changeViewPayloads.Length;
-                    foreach (ExtensiblePayload changeViewPayload in changeViewPayloads)
+                    foreach (var changeViewPayload in changeViewPayloads)
                         if (ReverifyAndProcessPayload(changeViewPayload)) validChangeViews++;
                 }
                 if (message.ViewNumber == context.ViewNumber && !context.NotAcceptingPayloadsDueToViewChanging && !context.CommitSent)
                 {
                     if (!context.RequestSentOrReceived)
                     {
-                        ExtensiblePayload prepareRequestPayload = message.GetPrepareRequestPayload(context);
+                        var prepareRequestPayload = message.GetPrepareRequestPayload(context);
                         if (prepareRequestPayload != null)
                         {
                             totalPrepReq = 1;
                             if (ReverifyAndProcessPayload(prepareRequestPayload)) validPrepReq++;
                         }
                     }
-                    ExtensiblePayload[] prepareResponsePayloads = message.GetPrepareResponsePayloads(context);
+                    var prepareResponsePayloads = message.GetPrepareResponsePayloads(context);
                     totalPrepResponses = prepareResponsePayloads.Length;
-                    foreach (ExtensiblePayload prepareResponsePayload in prepareResponsePayloads)
+                    foreach (var prepareResponsePayload in prepareResponsePayloads)
                         if (ReverifyAndProcessPayload(prepareResponsePayload)) validPrepResponses++;
                 }
                 if (message.ViewNumber <= context.ViewNumber)
                 {
                     // Ensure we know about all commits from lower view numbers.
-                    ExtensiblePayload[] commitPayloads = message.GetCommitPayloadsFromRecoveryMessage(context);
+                    var commitPayloads = message.GetCommitPayloadsFromRecoveryMessage(context);
                     totalCommits = commitPayloads.Length;
-                    foreach (ExtensiblePayload commitPayload in commitPayloads)
+                    foreach (var commitPayload in commitPayloads)
                         if (ReverifyAndProcessPayload(commitPayload)) validCommits++;
                 }
             }
@@ -298,10 +298,10 @@ namespace Neo.Consensus
             if (context.WatchOnly) return;
             if (!context.CommitSent)
             {
-                bool shouldSendRecovery = false;
-                int allowedRecoveryNodeCount = context.F + 1;
+                var shouldSendRecovery = false;
+                var allowedRecoveryNodeCount = context.F + 1;
                 // Limit recoveries to be sent from an upper limit of `f + 1` nodes
-                for (int i = 1; i <= allowedRecoveryNodeCount; i++)
+                for (var i = 1; i <= allowedRecoveryNodeCount; i++)
                 {
                     var chosenIndex = (message.ValidatorIndex + i) % context.Validators.Length;
                     if (chosenIndex != context.MyIndex) continue;

@@ -90,7 +90,7 @@ namespace Neo.Consensus
         {
             if (message.Command == MessageCommand.Transaction)
             {
-                Transaction tx = (Transaction)message.Payload;
+                var tx = (Transaction)message.Payload;
                 if (tx.SystemFee > settings.MaxBlockSystemFee)
                     return false;
                 consensus?.Tell(tx);

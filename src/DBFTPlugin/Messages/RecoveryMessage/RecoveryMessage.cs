@@ -47,7 +47,7 @@ namespace Neo.Consensus
             }
             else
             {
-                int preparationHashSize = UInt256.Zero.Size;
+                var preparationHashSize = UInt256.Zero.Size;
                 if (preparationHashSize == (int)reader.ReadVarInt((ulong)preparationHashSize))
                     PreparationHash = new UInt256(reader.ReadMemory(preparationHashSize).Span);
             }
@@ -90,15 +90,15 @@ namespace Neo.Consensus
         internal ExtensiblePayload GetPrepareRequestPayload(ConsensusContext context)
         {
             if (PrepareRequestMessage == null) return null;
-            if (!PreparationMessages.TryGetValue(context.Block.PrimaryIndex, out PreparationPayloadCompact compact))
+            if (!PreparationMessages.TryGetValue(context.Block.PrimaryIndex, out var compact))
                 return null;
             return context.CreatePayload(PrepareRequestMessage, compact.InvocationScript);
         }
 
         internal ExtensiblePayload[] GetPrepareResponsePayloads(ConsensusContext context)
         {
-            UInt256 preparationHash = PreparationHash ?? context.PreparationPayloads[context.Block.PrimaryIndex]?.Hash;
-            if (preparationHash is null) return Array.Empty<ExtensiblePayload>();
+            var preparationHash = PreparationHash ?? context.PreparationPayloads[context.Block.PrimaryIndex]?.Hash;
+            if (preparationHash is null) return [];
             return PreparationMessages.Values.Where(p => p.ValidatorIndex != context.Block.PrimaryIndex).Select(p => context.CreatePayload(new PrepareResponse
             {
                 BlockIndex = BlockIndex,
@@ -112,7 +112,7 @@ namespace Neo.Consensus
         {
             base.Serialize(writer);
             writer.Write(ChangeViewMessages.Values.ToArray());
-            bool hasPrepareRequestMessage = PrepareRequestMessage != null;
+            var hasPrepareRequestMessage = PrepareRequestMessage != null;
             writer.Write(hasPrepareRequestMessage);
             if (hasPrepareRequestMessage)
                 writer.Write(PrepareRequestMessage);

@@ -32,7 +32,7 @@ namespace Neo.Consensus
         {
             if (!Enum.IsDefined(typeof(ConsensusMessageType), type))
                 throw new ArgumentOutOfRangeException(nameof(type));
-            this.Type = type;
+            Type = type;
         }
 
         public virtual void Deserialize(ref MemoryReader reader)
@@ -46,8 +46,8 @@ namespace Neo.Consensus
 
         public static ConsensusMessage DeserializeFrom(ReadOnlyMemory<byte> data)
         {
-            ConsensusMessageType type = (ConsensusMessageType)data.Span[0];
-            Type t = typeof(ConsensusMessage);
+            var type = (ConsensusMessageType)data.Span[0];
+            var t = typeof(ConsensusMessage);
             t = t.Assembly.GetType($"{t.Namespace}.{type}", false);
             if (t is null) throw new FormatException();
             return (ConsensusMessage)data.AsSerializable(t);

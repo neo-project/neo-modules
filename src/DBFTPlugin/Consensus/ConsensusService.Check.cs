@@ -60,7 +60,7 @@ namespace Neo.Consensus
             {
                 block_received_index = context.Block.Index;
                 block_received_time = TimeProvider.Current.UtcNow;
-                Block block = context.CreateBlock();
+                var block = context.CreateBlock();
                 Log($"Sending {nameof(Block)}: height={block.Index} hash={block.Hash} tx={block.Transactions.Length}");
                 blockchain.Tell(block);
             }
@@ -75,7 +75,7 @@ namespace Neo.Consensus
             {
                 if (!context.WatchOnly)
                 {
-                    ChangeView message = messages[context.MyIndex];
+                    var message = messages[context.MyIndex];
                     // Communicate the network about my agreement to move to `viewNumber`
                     // if my last change view payload, `message`, has NewViewNumber lower than current view to change
                     if (message is null || message.NewViewNumber < viewNumber)
@@ -89,7 +89,7 @@ namespace Neo.Consensus
         {
             if (context.PreparationPayloads.Count(p => p != null) >= context.M && context.TransactionHashes.All(p => context.Transactions.ContainsKey(p)))
             {
-                ExtensiblePayload payload = context.MakeCommit();
+                var payload = context.MakeCommit();
                 Log($"Sending {nameof(Commit)}");
                 context.Save();
                 localNode.Tell(new LocalNode.SendDirectly { Inventory = payload });

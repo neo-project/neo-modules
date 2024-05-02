@@ -23,7 +23,7 @@ namespace Neo.Consensus
         public ConsensusMessage GetMessage(ExtensiblePayload payload)
         {
             if (payload is null) return null;
-            if (!cachedMessages.TryGetValue(payload.Hash, out ConsensusMessage message))
+            if (!cachedMessages.TryGetValue(payload.Hash, out var message))
                 cachedMessages.Add(payload.Hash, message = ConsensusMessage.DeserializeFrom(payload.Data));
             return message;
         }
@@ -35,7 +35,7 @@ namespace Neo.Consensus
 
         private ChangeViewPayloadCompact GetChangeViewPayloadCompact(ExtensiblePayload payload)
         {
-            ChangeView message = GetMessage<ChangeView>(payload);
+            var message = GetMessage<ChangeView>(payload);
             return new ChangeViewPayloadCompact
             {
                 ValidatorIndex = message.ValidatorIndex,
@@ -47,7 +47,7 @@ namespace Neo.Consensus
 
         private CommitPayloadCompact GetCommitPayloadCompact(ExtensiblePayload payload)
         {
-            Commit message = GetMessage<Commit>(payload);
+            var message = GetMessage<Commit>(payload);
             return new CommitPayloadCompact
             {
                 ViewNumber = message.ViewNumber,
@@ -69,7 +69,7 @@ namespace Neo.Consensus
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public byte GetPrimaryIndex(byte viewNumber)
         {
-            int p = ((int)Block.Index - viewNumber) % Validators.Length;
+            var p = ((int)Block.Index - viewNumber) % Validators.Length;
             return p >= 0 ? (byte)p : (byte)(p + Validators.Length);
         }
 

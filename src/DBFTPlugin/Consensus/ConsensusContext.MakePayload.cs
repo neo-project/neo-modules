@@ -45,7 +45,7 @@ namespace Neo.Consensus
             message.BlockIndex = Block.Index;
             message.ValidatorIndex = (byte)MyIndex;
             message.ViewNumber = ViewNumber;
-            ExtensiblePayload payload = CreatePayload(message, null);
+            var payload = CreatePayload(message, null);
             SignPayload(payload);
             return payload;
         }
@@ -72,13 +72,13 @@ namespace Neo.Consensus
         /// <param name="txs">Ordered transactions</param>
         internal void EnsureMaxBlockLimitation(IEnumerable<Transaction> txs)
         {
-            uint maxTransactionsPerBlock = neoSystem.Settings.MaxTransactionsPerBlock;
+            var maxTransactionsPerBlock = neoSystem.Settings.MaxTransactionsPerBlock;
 
             // Limit Speaker proposal to the limit `MaxTransactionsPerBlock` or all available transactions of the mempool
             txs = txs.Take((int)maxTransactionsPerBlock);
 
-            List<UInt256> hashes = new List<UInt256>();
-            Transactions = new Dictionary<UInt256, Transaction>();
+            var hashes = new List<UInt256>();
+            Transactions = [];
             VerificationContext = new TransactionVerificationContext();
 
             // Expected block size
@@ -86,7 +86,7 @@ namespace Neo.Consensus
             var blockSystemFee = 0L;
 
             // Iterate transaction until reach the size or maximum system fee
-            foreach (Transaction tx in txs)
+            foreach (var tx in txs)
             {
                 // Check if maximum block size has been already exceeded with the current selected set
                 blockSize += tx.Size;
@@ -101,7 +101,7 @@ namespace Neo.Consensus
                 VerificationContext.AddTransaction(tx);
             }
 
-            TransactionHashes = hashes.ToArray();
+            TransactionHashes = [.. hashes];
         }
 
         public ExtensiblePayload MakePrepareRequest()
@@ -153,7 +153,7 @@ namespace Neo.Consensus
                 PreparationMessages = PreparationPayloads.Where(p => p != null).Select(p => GetPreparationPayloadCompact(p)).ToDictionary(p => p.ValidatorIndex),
                 CommitMessages = CommitSent
                     ? CommitPayloads.Where(p => p != null).Select(p => GetCommitPayloadCompact(p)).ToDictionary(p => p.ValidatorIndex)
-                    : new Dictionary<byte, CommitPayloadCompact>()
+                    : []
             });
         }
 
