@@ -233,7 +233,7 @@ namespace Neo.Plugins.Trackers.NEP_11
                     continue;
                 if (!map.TryGetValue(key.AssetScriptHash, out var list))
                 {
-                    map[key.AssetScriptHash] = list = new List<(string, BigInteger, uint)>();
+                    map[key.AssetScriptHash] = list = [];
                 }
                 list.Add((key.Token.GetSpan().ToHexString(), value.Balance, value.LastUpdatedBlock));
                 count++;

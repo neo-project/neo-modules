@@ -31,11 +31,11 @@ namespace Neo.Plugins
 
         private Settings(IConfigurationSection section)
         {
-            /// Geting settings for storage changes state dumper
+            // Geting settings for storage changes state dumper
             BlockCacheSize = section.GetValue("BlockCacheSize", 1000u);
             HeightToBegin = section.GetValue("HeightToBegin", 0u);
             Exclude = section.GetSection("Exclude").Exists()
-                ? section.GetSection("Exclude").GetChildren().Select(p => int.Parse(p.Value)).ToArray()
+                ? section.GetSection("Exclude").GetChildren().Select(p => int.Parse(p.Value!)).ToArray()
                 : [NativeContract.Ledger.Id];
         }
 

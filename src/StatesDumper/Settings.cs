@@ -40,7 +40,7 @@ namespace Neo.Plugins
 
         private Settings(IConfigurationSection section)
         {
-            /// Geting settings for storage changes state dumper
+            // Geting settings for storage changes state dumper
             BlockCacheSize = section.GetValue("BlockCacheSize", 1000u);
             HeightToBegin = section.GetValue("HeightToBegin", 0u);
             HeightToStartRealTimeSyncing = section.GetValue("HeightToStartRealTimeSyncing", -1);

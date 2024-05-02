@@ -23,9 +23,9 @@ namespace Neo.Plugins
     {
         private readonly Dictionary<uint, NeoSystem> systems = [];
 
-        private StreamWriter _writer;
-        private JObject _currentBlock;
-        private string _lastCreateDirectory;
+        private StreamWriter? _writer;
+        private JObject? _currentBlock;
+        private string? _lastCreateDirectory;
 
 
         public override string Description => "Exports Neo-CLI status data";
@@ -68,7 +68,7 @@ namespace Neo.Plugins
                 prefix = BitConverter.GetBytes(contract.Id);
             }
             var states = systems[network].StoreView.Find(prefix);
-            var array = new JArray(states.Where(p => !Settings.Default.Exclude.Contains(p.Key.Id)).Select(p => new JObject
+            var array = new JArray(states.Where(p => !Settings.Default!.Exclude.Contains(p.Key.Id)).Select(p => new JObject
             {
                 ["key"] = Convert.ToBase64String(p.Key.ToArray()),
                 ["value"] = Convert.ToBase64String(p.Value.ToArray())
@@ -89,7 +89,7 @@ namespace Neo.Plugins
         private void OnPersistStorage(uint network, DataCache snapshot)
         {
             var blockIndex = NativeContract.Ledger.CurrentIndex(snapshot);
-            if (blockIndex >= Settings.Default.HeightToBegin)
+            if (blockIndex >= Settings.Default!.HeightToBegin)
             {
                 JArray array = [];
 
@@ -137,8 +137,8 @@ namespace Neo.Plugins
         {
             if (_currentBlock != null)
             {
-                _writer.WriteLine(_currentBlock.ToString());
-                _writer.Flush();
+                _writer?.WriteLine(_currentBlock.ToString());
+                _writer?.Flush();
             }
         }
 
@@ -146,10 +146,10 @@ namespace Neo.Plugins
         {
             var blockIndex = NativeContract.Ledger.CurrentIndex(snapshot);
             if (_writer == null
-                || blockIndex % Settings.Default.BlockCacheSize == 0)
+                || blockIndex % Settings.Default!.BlockCacheSize == 0)
             {
                 var path = GetOrCreateDirectory(network, blockIndex);
-                var filepart = (blockIndex / Settings.Default.BlockCacheSize) * Settings.Default.BlockCacheSize;
+                var filepart = (blockIndex / Settings.Default!.BlockCacheSize) * Settings.Default.BlockCacheSize;
                 path = $"{path}/dump-block-{filepart}.dump";
                 if (_writer != null)
                 {
