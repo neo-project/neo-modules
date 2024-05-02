@@ -40,48 +40,48 @@ class SQLiteWallet : Wallet
     {
         get
         {
-            byte[] buffer = LoadStoredData("Version");
+            var buffer = LoadStoredData("Version");
             if (buffer == null || buffer.Length < 16) return new Version(0, 0);
-            int major = BinaryPrimitives.ReadInt32LittleEndian(buffer);
-            int minor = BinaryPrimitives.ReadInt32LittleEndian(buffer.AsSpan(4));
-            int build = BinaryPrimitives.ReadInt32LittleEndian(buffer.AsSpan(8));
-            int revision = BinaryPrimitives.ReadInt32LittleEndian(buffer.AsSpan(12));
+            var major = BinaryPrimitives.ReadInt32LittleEndian(buffer);
+            var minor = BinaryPrimitives.ReadInt32LittleEndian(buffer.AsSpan(4));
+            var build = BinaryPrimitives.ReadInt32LittleEndian(buffer.AsSpan(8));
+            var revision = BinaryPrimitives.ReadInt32LittleEndian(buffer.AsSpan(12));
             return new Version(major, minor, build, revision);
         }
     }
 
     private SQLiteWallet(string path, byte[] passwordKey, ProtocolSettings settings) : base(path, settings)
     {
-        this.salt = LoadStoredData("Salt");
-        byte[] passwordHash = LoadStoredData("PasswordHash");
+        salt = LoadStoredData("Salt");
+        var passwordHash = LoadStoredData("PasswordHash");
         if (passwordHash != null && !passwordHash.SequenceEqual(passwordKey.Concat(salt).ToArray().Sha256()))
             throw new CryptographicException();
-        this.iv = LoadStoredData("IV");
-        this.masterKey = Decrypt(LoadStoredData("MasterKey"), passwordKey, iv);
-        this.scrypt = new ScryptParameters
+        iv = LoadStoredData("IV");
+        masterKey = Decrypt(LoadStoredData("MasterKey"), passwordKey, iv);
+        scrypt = new ScryptParameters
             (
             BinaryPrimitives.ReadInt32LittleEndian(LoadStoredData("ScryptN")),
             BinaryPrimitives.ReadInt32LittleEndian(LoadStoredData("ScryptR")),
             BinaryPrimitives.ReadInt32LittleEndian(LoadStoredData("ScryptP"))
             );
-        this.accounts = LoadAccounts();
+        accounts = LoadAccounts();
     }
 
     private SQLiteWallet(string path, byte[] passwordKey, ProtocolSettings settings, ScryptParameters scrypt) : base(path, settings)
     {
-        this.iv = new byte[16];
-        this.salt = new byte[20];
-        this.masterKey = new byte[32];
+        iv = new byte[16];
+        salt = new byte[20];
+        masterKey = new byte[32];
         this.scrypt = scrypt;
-        this.accounts = new Dictionary<UInt160, SQLiteWalletAccount>();
-        using (RandomNumberGenerator rng = RandomNumberGenerator.Create())
+        accounts = [];
+        using (var rng = RandomNumberGenerator.Create())
         {
             rng.GetBytes(iv);
             rng.GetBytes(salt);
             rng.GetBytes(masterKey);
         }
-        Version version = Assembly.GetExecutingAssembly().GetName().Version;
-        byte[] versionBuffer = new byte[sizeof(int) * 4];
+        var version = Assembly.GetExecutingAssembly().GetName().Version;
+        var versionBuffer = new byte[sizeof(int) * 4];
         BinaryPrimitives.WriteInt32LittleEndian(versionBuffer, version.Major);
         BinaryPrimitives.WriteInt32LittleEndian(versionBuffer.AsSpan(4), version.Minor);
         BinaryPrimitives.WriteInt32LittleEndian(versionBuffer.AsSpan(8), version.Build);
@@ -101,7 +101,7 @@ class SQLiteWallet : Wallet
     {
         lock (accounts)
         {
-            if (accounts.TryGetValue(account.ScriptHash, out SQLiteWalletAccount account_old))
+            if (accounts.TryGetValue(account.ScriptHash, out var account_old))
             {
                 if (account.Contract == null)
                 {
@@ -115,7 +115,7 @@ class SQLiteWallet : Wallet
             using WalletDataContext ctx = new(Path);
             if (account.HasKey)
             {
-                Account db_account = ctx.Accounts.FirstOrDefault(p => p.PublicKeyHash == account.Key.PublicKeyHash.ToArray());
+                var db_account = ctx.Accounts.FirstOrDefault(p => p.PublicKeyHash == account.Key.PublicKeyHash.ToArray());
                 if (db_account == null)
                 {
                     db_account = ctx.Accounts.Add(new Account
@@ -131,7 +131,7 @@ class SQLiteWallet : Wallet
             }
             if (account.Contract != null)
             {
-                Contract db_contract = ctx.Contracts.FirstOrDefault(p => p.ScriptHash == account.Contract.ScriptHash.ToArray());
+                var db_contract = ctx.Contracts.FirstOrDefault(p => p.ScriptHash == account.Contract.ScriptHash.ToArray());
                 if (db_contract != null)
                 {
                     db_contract.PublicKeyHash = account.Key.PublicKeyHash.ToArray();
@@ -148,7 +148,7 @@ class SQLiteWallet : Wallet
             }
             //add address
             {
-                Address db_address = ctx.Addresses.FirstOrDefault(p => p.ScriptHash == account.ScriptHash.ToArray());
+                var db_address = ctx.Addresses.FirstOrDefault(p => p.ScriptHash == account.ScriptHash.ToArray());
                 if (db_address == null)
                 {
                     ctx.Addresses.Add(new Address
@@ -171,7 +171,7 @@ class SQLiteWallet : Wallet
     public override bool ChangePassword(string oldPassword, string newPassword)
     {
         if (!VerifyPassword(oldPassword)) return false;
-        byte[] passwordKey = ToAesKey(newPassword);
+        var passwordKey = ToAesKey(newPassword);
         try
         {
             SaveStoredData("PasswordHash", passwordKey.Concat(salt).ToArray().Sha256());
@@ -211,7 +211,7 @@ class SQLiteWallet : Wallet
         VerificationContract contract = new()
         {
             Script = SmartContract.Contract.CreateSignatureRedeemScript(key.PublicKey),
-            ParameterList = new[] { ContractParameterType.Signature }
+            ParameterList = [ContractParameterType.Signature]
         };
         SQLiteWalletAccount account = new(contract.ScriptHash, ProtocolSettings)
         {
@@ -269,17 +269,17 @@ class SQLiteWallet : Wallet
                 using WalletDataContext ctx = new(Path);
                 if (account.HasKey)
                 {
-                    Account db_account = ctx.Accounts.First(p => p.PublicKeyHash == account.Key.PublicKeyHash.ToArray());
+                    var db_account = ctx.Accounts.First(p => p.PublicKeyHash == account.Key.PublicKeyHash.ToArray());
                     ctx.Accounts.Remove(db_account);
                 }
                 if (account.Contract != null)
                 {
-                    Contract db_contract = ctx.Contracts.First(p => p.ScriptHash == scriptHash.ToArray());
+                    var db_contract = ctx.Contracts.First(p => p.ScriptHash == scriptHash.ToArray());
                     ctx.Contracts.Remove(db_contract);
                 }
                 //delete address
                 {
-                    Address db_address = ctx.Addresses.First(p => p.ScriptHash == scriptHash.ToArray());
+                    var db_address = ctx.Addresses.First(p => p.ScriptHash == scriptHash.ToArray());
                     ctx.Addresses.Remove(db_address);
                 }
                 ctx.SaveChanges();
@@ -293,7 +293,7 @@ class SQLiteWallet : Wallet
     {
         lock (accounts)
         {
-            accounts.TryGetValue(scriptHash, out SQLiteWalletAccount account);
+            accounts.TryGetValue(scriptHash, out var account);
             return account;
         }
     }
@@ -302,7 +302,7 @@ class SQLiteWallet : Wallet
     {
         lock (accounts)
         {
-            foreach (SQLiteWalletAccount account in accounts.Values)
+            foreach (var account in accounts.Values)
                 yield return account;
         }
     }
@@ -310,11 +310,11 @@ class SQLiteWallet : Wallet
     private Dictionary<UInt160, SQLiteWalletAccount> LoadAccounts()
     {
         using WalletDataContext ctx = new(Path);
-        Dictionary<UInt160, SQLiteWalletAccount> accounts = ctx.Addresses.Select(p => p.ScriptHash).AsEnumerable().Select(p => new SQLiteWalletAccount(new UInt160(p), ProtocolSettings)).ToDictionary(p => p.ScriptHash);
-        foreach (Contract db_contract in ctx.Contracts.Include(p => p.Account))
+        var accounts = ctx.Addresses.Select(p => p.ScriptHash).AsEnumerable().Select(p => new SQLiteWalletAccount(new UInt160(p), ProtocolSettings)).ToDictionary(p => p.ScriptHash);
+        foreach (var db_contract in ctx.Contracts.Include(p => p.Account))
         {
-            VerificationContract contract = db_contract.RawData.AsSerializable<VerificationContract>();
-            SQLiteWalletAccount account = accounts[contract.ScriptHash];
+            var contract = db_contract.RawData.AsSerializable<VerificationContract>();
+            var account = accounts[contract.ScriptHash];
             account.Contract = contract;
             account.Key = new KeyPair(GetPrivateKeyFromNEP2(db_contract.Account.Nep2key, masterKey, ProtocolSettings.AddressVersion, scrypt.N, scrypt.R, scrypt.P));
         }
@@ -346,7 +346,7 @@ class SQLiteWallet : Wallet
 
     private void SaveStoredData(string name, int value)
     {
-        byte[] data = new byte[sizeof(int)];
+        var data = new byte[sizeof(int)];
         BinaryPrimitives.WriteInt32LittleEndian(data, value);
         SaveStoredData(name, data);
     }
@@ -363,7 +363,7 @@ class SQLiteWallet : Wallet
 
     private static void SaveStoredData(WalletDataContext ctx, string name, byte[] value)
     {
-        Key key = ctx.Keys.FirstOrDefault(p => p.Name == name);
+        var key = ctx.Keys.FirstOrDefault(p => p.Name == name);
         if (key == null)
         {
             ctx.Keys.Add(new Key
@@ -387,9 +387,9 @@ class SQLiteWallet : Wallet
     {
         if (data == null || key == null || iv == null) throw new ArgumentNullException();
         if (data.Length % 16 != 0 || key.Length != 32 || iv.Length != 16) throw new ArgumentException();
-        using Aes aes = Aes.Create();
+        using var aes = Aes.Create();
         aes.Padding = PaddingMode.None;
-        using ICryptoTransform encryptor = aes.CreateEncryptor(key, iv);
+        using var encryptor = aes.CreateEncryptor(key, iv);
         return encryptor.TransformFinalBlock(data, 0, data.Length);
     }
 
@@ -397,18 +397,18 @@ class SQLiteWallet : Wallet
     {
         if (data == null || key == null || iv == null) throw new ArgumentNullException();
         if (data.Length % 16 != 0 || key.Length != 32 || iv.Length != 16) throw new ArgumentException();
-        using Aes aes = Aes.Create();
+        using var aes = Aes.Create();
         aes.Padding = PaddingMode.None;
-        using ICryptoTransform decryptor = aes.CreateDecryptor(key, iv);
+        using var decryptor = aes.CreateDecryptor(key, iv);
         return decryptor.TransformFinalBlock(data, 0, data.Length);
     }
 
     private static byte[] ToAesKey(string password)
     {
-        using SHA256 sha256 = SHA256.Create();
-        byte[] passwordBytes = Encoding.UTF8.GetBytes(password);
-        byte[] passwordHash = sha256.ComputeHash(passwordBytes);
-        byte[] passwordHash2 = sha256.ComputeHash(passwordHash);
+        using var sha256 = SHA256.Create();
+        var passwordBytes = Encoding.UTF8.GetBytes(password);
+        var passwordHash = sha256.ComputeHash(passwordBytes);
+        var passwordHash2 = sha256.ComputeHash(passwordHash);
         Array.Clear(passwordBytes, 0, passwordBytes.Length);
         Array.Clear(passwordHash, 0, passwordHash.Length);
         return passwordHash2;
