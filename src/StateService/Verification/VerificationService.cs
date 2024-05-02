@@ -48,7 +48,7 @@ namespace Neo.Plugins.StateService.Verification
 
         private void OnStateRootVote(Vote vote)
         {
-            if (contexts.TryGetValue(vote.RootIndex, out VerificationContext context) && context.AddSignature(vote.ValidatorIndex, vote.Signature.ToArray()))
+            if (contexts.TryGetValue(vote.RootIndex, out var context) && context.AddSignature(vote.ValidatorIndex, vote.Signature.ToArray()))
             {
                 CheckVotes(context);
             }
@@ -101,7 +101,7 @@ namespace Neo.Plugins.StateService.Verification
 
         private void OnTimer(uint index)
         {
-            if (contexts.TryGetValue(index, out VerificationContext context))
+            if (contexts.TryGetValue(index, out var context))
             {
                 SendVote(context);
                 CheckVotes(context);

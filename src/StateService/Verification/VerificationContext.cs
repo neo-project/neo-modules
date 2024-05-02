@@ -48,7 +48,7 @@ namespace Neo.Plugins.StateService.Verification
         {
             get
             {
-                int p = ((int)rootIndex - Retries) % verifiers.Length;
+                var p = ((int)rootIndex - Retries) % verifiers.Length;
                 return p >= 0 ? p : p + verifiers.Length;
             }
         }
@@ -85,9 +85,9 @@ namespace Neo.Plugins.StateService.Verification
             rootIndex = index;
             verifiers = NativeContract.RoleManagement.GetDesignatedByRole(StatePlugin.System.StoreView, Role.StateValidator, index);
             if (wallet is null) return;
-            for (int i = 0; i < verifiers.Length; i++)
+            for (var i = 0; i < verifiers.Length; i++)
             {
-                WalletAccount account = wallet.GetAccount(verifiers[i]);
+                var account = wallet.GetAccount(verifiers[i]);
                 if (account?.HasKey != true) continue;
                 myIndex = i;
                 keyPair = account.GetKey();
@@ -98,7 +98,7 @@ namespace Neo.Plugins.StateService.Verification
         private ExtensiblePayload CreateVoteMessage()
         {
             if (StateRoot is null) return null;
-            if (!signatures.TryGetValue(myIndex, out byte[] sig))
+            if (!signatures.TryGetValue(myIndex, out var sig))
             {
                 sig = StateRoot.Sign(keyPair, StatePlugin.System.Settings.Network);
                 signatures[myIndex] = sig;
@@ -117,8 +117,8 @@ namespace Neo.Plugins.StateService.Verification
             if (index < 0 || verifiers.Length <= index) return false;
             if (signatures.ContainsKey(index)) return false;
             Utility.Log(nameof(VerificationContext), LogLevel.Info, $"vote received, height={rootIndex}, index={index}");
-            ECPoint validator = verifiers[index];
-            byte[] hash_data = StateRoot?.GetSignData(StatePlugin.System.Settings.Network);
+            var validator = verifiers[index];
+            var hash_data = StateRoot?.GetSignData(StatePlugin.System.Settings.Network);
             if (hash_data is null || !Crypto.VerifySignature(hash_data, sig, validator))
             {
                 Utility.Log(nameof(VerificationContext), LogLevel.Info, "incorrect vote, invalid signature");
@@ -133,11 +133,11 @@ namespace Neo.Plugins.StateService.Verification
             if (signatures.Count < M) return false;
             if (StateRoot.Witness is null)
             {
-                Contract contract = Contract.CreateMultiSigContract(M, verifiers);
+                var contract = Contract.CreateMultiSigContract(M, verifiers);
                 ContractParametersContext sc = new(StatePlugin.System.StoreView, StateRoot, StatePlugin.System.Settings.Network);
                 for (int i = 0, j = 0; i < verifiers.Length && j < M; i++)
                 {
-                    if (!signatures.TryGetValue(i, out byte[] sig)) continue;
+                    if (!signatures.TryGetValue(i, out var sig)) continue;
                     sc.AddSignature(contract, verifiers[i], sig);
                     j++;
                 }
@@ -152,15 +152,15 @@ namespace Neo.Plugins.StateService.Verification
         private ExtensiblePayload CreatePayload(MessageType type, ISerializable payload, uint validBlockEndThreshold)
         {
             byte[] data;
-            using (MemoryStream ms = new MemoryStream())
-            using (BinaryWriter writer = new BinaryWriter(ms))
+            using (var ms = new MemoryStream())
+            using (var writer = new BinaryWriter(ms))
             {
                 writer.Write((byte)type);
                 payload.Serialize(writer);
                 writer.Flush();
                 data = ms.ToArray();
             }
-            ExtensiblePayload msg = new ExtensiblePayload
+            var msg = new ExtensiblePayload
             {
                 Category = StatePlugin.StatePayloadCategory,
                 ValidBlockStart = StateRoot.Index,
@@ -168,7 +168,7 @@ namespace Neo.Plugins.StateService.Verification
                 Sender = Contract.CreateSignatureRedeemScript(verifiers[MyIndex]).ToScriptHash(),
                 Data = data,
             };
-            ContractParametersContext sc = new ContractParametersContext(StatePlugin.System.StoreView, msg, StatePlugin.System.Settings.Network);
+            var sc = new ContractParametersContext(StatePlugin.System.StoreView, msg, StatePlugin.System.Settings.Network);
             wallet.Sign(sc);
             msg.Witness = sc.GetWitnesses()[0];
             return msg;

@@ -131,7 +131,7 @@ namespace Neo.Plugins.StateService
         {
             if (System is null || System.Settings.Network != Settings.Default.Network) throw new InvalidOperationException("Network doesn't match");
             using var snapshot = StateStore.Singleton.GetSnapshot();
-            StateRoot state_root = snapshot.GetStateRoot(index);
+            var state_root = snapshot.GetStateRoot(index);
             if (state_root is null)
                 ConsoleHelper.Warning("Unknown state root");
             else
@@ -179,9 +179,9 @@ namespace Neo.Plugins.StateService
         [RpcMethod]
         public JToken GetStateRoot(JArray _params)
         {
-            uint index = Result.Ok_Or(() => uint.Parse(_params[0].AsString()), RpcError.InvalidParams.WithData($"Invalid state root index: {_params[0]}"));
+            var index = Result.Ok_Or(() => uint.Parse(_params[0].AsString()), RpcError.InvalidParams.WithData($"Invalid state root index: {_params[0]}"));
             using var snapshot = StateStore.Singleton.GetSnapshot();
-            StateRoot state_root = snapshot.GetStateRoot(index).NotNull_Or(RpcError.UnknownStateRoot);
+            var state_root = snapshot.GetStateRoot(index).NotNull_Or(RpcError.UnknownStateRoot);
             return state_root.ToJson();
         }
 
@@ -224,9 +224,9 @@ namespace Neo.Plugins.StateService
         [RpcMethod]
         public JToken GetProof(JArray _params)
         {
-            UInt256 root_hash = Result.Ok_Or(() => UInt256.Parse(_params[0].AsString()), RpcError.InvalidParams.WithData($"Invalid root hash: {_params[0]}"));
-            UInt160 script_hash = Result.Ok_Or(() => UInt160.Parse(_params[1].AsString()), RpcError.InvalidParams.WithData($"Invalid script hash: {_params[1]}"));
-            byte[] key = Result.Ok_Or(() => Convert.FromBase64String(_params[2].AsString()), RpcError.InvalidParams.WithData($"Invalid key: {_params[2]}"));
+            var root_hash = Result.Ok_Or(() => UInt256.Parse(_params[0].AsString()), RpcError.InvalidParams.WithData($"Invalid root hash: {_params[0]}"));
+            var script_hash = Result.Ok_Or(() => UInt160.Parse(_params[1].AsString()), RpcError.InvalidParams.WithData($"Invalid script hash: {_params[1]}"));
+            var key = Result.Ok_Or(() => Convert.FromBase64String(_params[2].AsString()), RpcError.InvalidParams.WithData($"Invalid key: {_params[2]}"));
             return GetProof(root_hash, script_hash, key);
         }
 
@@ -251,8 +251,8 @@ namespace Neo.Plugins.StateService
         [RpcMethod]
         public JToken VerifyProof(JArray _params)
         {
-            UInt256 root_hash = Result.Ok_Or(() => UInt256.Parse(_params[0].AsString()), RpcError.InvalidParams.WithData($"Invalid root hash: {_params[0]}"));
-            byte[] proof_bytes = Result.Ok_Or(() => Convert.FromBase64String(_params[1].AsString()), RpcError.InvalidParams.WithData($"Invalid proof: {_params[1]}"));
+            var root_hash = Result.Ok_Or(() => UInt256.Parse(_params[0].AsString()), RpcError.InvalidParams.WithData($"Invalid root hash: {_params[0]}"));
+            var proof_bytes = Result.Ok_Or(() => Convert.FromBase64String(_params[1].AsString()), RpcError.InvalidParams.WithData($"Invalid proof: {_params[1]}"));
             return VerifyProof(root_hash, proof_bytes);
         }
 
@@ -288,10 +288,10 @@ namespace Neo.Plugins.StateService
             (!Settings.Default.FullState && StateStore.Singleton.CurrentLocalRootHash != root_hash).False_Or(RpcError.UnsupportedState);
             var script_hash = Result.Ok_Or(() => UInt160.Parse(_params[1].AsString()), RpcError.InvalidParams.WithData($"Invalid script hash: {_params[1]}"));
             var prefix = Result.Ok_Or(() => Convert.FromBase64String(_params[2].AsString()), RpcError.InvalidParams.WithData($"Invalid prefix: {_params[2]}"));
-            byte[] key = Array.Empty<byte>();
+            var key = Array.Empty<byte>();
             if (3 < _params.Count)
                 key = Result.Ok_Or(() => Convert.FromBase64String(_params[3].AsString()), RpcError.InvalidParams.WithData($"Invalid key: {_params[3]}"));
-            int count = Settings.Default.MaxFindResultItems;
+            var count = Settings.Default.MaxFindResultItems;
             if (4 < _params.Count)
                 count = Result.Ok_Or(() => int.Parse(_params[4].AsString()), RpcError.InvalidParams.WithData($"Invalid count: {_params[4]}"));
             if (Settings.Default.MaxFindResultItems < count)
@@ -310,8 +310,8 @@ namespace Neo.Plugins.StateService
                 Key = key,
             };
             JObject json = new();
-            JArray jarr = new();
-            int i = 0;
+            JArray jarr = [];
+            var i = 0;
             foreach (var (ikey, ivalue) in trie.Find(pkey.ToArray(), 0 < key.Length ? fkey.ToArray() : null))
             {
                 if (count < i) break;

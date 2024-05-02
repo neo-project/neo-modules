@@ -48,7 +48,7 @@ namespace Neo.Plugins.StateService.Network
         {
             get
             {
-                return new[] { Witness };
+                return [Witness];
             }
             set
             {
@@ -66,7 +66,7 @@ namespace Neo.Plugins.StateService.Network
         void ISerializable.Deserialize(ref MemoryReader reader)
         {
             DeserializeUnsigned(ref reader);
-            Witness[] witnesses = reader.ReadSerializableArray<Witness>(1);
+            var witnesses = reader.ReadSerializableArray<Witness>(1);
             Witness = witnesses.Length switch
             {
                 0 => null,
@@ -105,9 +105,9 @@ namespace Neo.Plugins.StateService.Network
 
         public UInt160[] GetScriptHashesForVerifying(DataCache snapshot)
         {
-            ECPoint[] validators = NativeContract.RoleManagement.GetDesignatedByRole(snapshot, Role.StateValidator, Index);
+            var validators = NativeContract.RoleManagement.GetDesignatedByRole(snapshot, Role.StateValidator, Index);
             if (validators.Length < 1) throw new InvalidOperationException("No script hash for state root verifying");
-            return new UInt160[] { Contract.GetBFTAddress(validators) };
+            return [Contract.GetBFTAddress(validators)];
         }
 
         public JObject ToJson()
@@ -116,7 +116,7 @@ namespace Neo.Plugins.StateService.Network
             json["version"] = Version;
             json["index"] = Index;
             json["roothash"] = RootHash.ToString();
-            json["witnesses"] = Witness is null ? new JArray() : new JArray(Witness.ToJson());
+            json["witnesses"] = Witness is null ? [] : new JArray(Witness.ToJson());
             return json;
         }
     }

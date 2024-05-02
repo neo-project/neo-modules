@@ -27,7 +27,7 @@ namespace Neo.Plugins.StateService.Storage
         private readonly StatePlugin system;
         private readonly IStore store;
         private const int MaxCacheCount = 100;
-        private readonly Dictionary<uint, StateRoot> cache = new Dictionary<uint, StateRoot>();
+        private readonly Dictionary<uint, StateRoot> cache = [];
         private StateSnapshot currentSnapshot;
         private StateSnapshot _state_snapshot;
         public UInt256 CurrentLocalRootHash => currentSnapshot.CurrentLocalRootHash();
@@ -48,7 +48,7 @@ namespace Neo.Plugins.StateService.Storage
         {
             if (singleton != null) throw new InvalidOperationException(nameof(StateStore));
             this.system = system;
-            this.store = StatePlugin.System.LoadStore(path);
+            store = StatePlugin.System.LoadStore(path);
             singleton = this;
             StatePlugin.System.ActorSystem.EventStream.Subscribe(Self, typeof(Blockchain.RelayResult));
             UpdateCurrentSnapshot();
@@ -112,7 +112,7 @@ namespace Neo.Plugins.StateService.Storage
                 return true;
             }
             using var state_snapshot = Singleton.GetSnapshot();
-            StateRoot local_root = state_snapshot.GetStateRoot(state_root.Index);
+            var local_root = state_snapshot.GetStateRoot(state_root.Index);
             if (local_root is null || local_root.Witness != null) return false;
             if (!state_root.Verify(StatePlugin.System.Settings, StatePlugin.System.StoreView)) return false;
             if (local_root.RootHash != state_root.RootHash) return false;
@@ -141,8 +141,8 @@ namespace Neo.Plugins.StateService.Storage
                         break;
                 }
             }
-            UInt256 root_hash = _state_snapshot.Trie.Root.Hash;
-            StateRoot state_root = new StateRoot
+            var root_hash = _state_snapshot.Trie.Root.Hash;
+            var state_root = new StateRoot
             {
                 Version = StateRoot.CurrentVersion,
                 Index = height,
@@ -163,7 +163,7 @@ namespace Neo.Plugins.StateService.Storage
 
         private void CheckValidatedStateRoot(uint index)
         {
-            if (cache.TryGetValue(index, out StateRoot state_root))
+            if (cache.TryGetValue(index, out var state_root))
             {
                 cache.Remove(index);
                 Self.Tell(state_root);
