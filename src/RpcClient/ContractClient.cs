@@ -45,7 +45,7 @@ namespace Neo.Network.RPC
         /// <returns></returns>
         public Task<RpcInvokeResult> TestInvokeAsync(UInt160 scriptHash, string operation, params object[] args)
         {
-            byte[] script = scriptHash.MakeScript(operation, args);
+            var script = scriptHash.MakeScript(operation, args);
             return rpcClient.InvokeScriptAsync(script);
         }
 
@@ -59,16 +59,16 @@ namespace Neo.Network.RPC
         public async Task<Transaction> CreateDeployContractTxAsync(byte[] nefFile, ContractManifest manifest, KeyPair key)
         {
             byte[] script;
-            using (ScriptBuilder sb = new ScriptBuilder())
+            using (var sb = new ScriptBuilder())
             {
                 sb.EmitDynamicCall(NativeContract.ContractManagement.Hash, "deploy", nefFile, manifest.ToJson().ToString());
                 script = sb.ToArray();
             }
-            UInt160 sender = Contract.CreateSignatureRedeemScript(key.PublicKey).ToScriptHash();
-            Signer[] signers = new[] { new Signer { Scopes = WitnessScope.CalledByEntry, Account = sender } };
+            var sender = Contract.CreateSignatureRedeemScript(key.PublicKey).ToScriptHash();
+            Signer[] signers = [new Signer { Scopes = WitnessScope.CalledByEntry, Account = sender }];
 
-            TransactionManagerFactory factory = new TransactionManagerFactory(rpcClient);
-            TransactionManager manager = await factory.MakeTransactionAsync(script, signers).ConfigureAwait(false);
+            var factory = new TransactionManagerFactory(rpcClient);
+            var manager = await factory.MakeTransactionAsync(script, signers).ConfigureAwait(false);
             return await manager
                 .AddSignature(key)
                 .SignAsync().ConfigureAwait(false);

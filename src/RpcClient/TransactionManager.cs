@@ -39,7 +39,7 @@ namespace Neo.Network.RPC
         /// <summary>
         /// This container stores the keys for sign the transaction
         /// </summary>
-        private readonly List<SignItem> signStore = new List<SignItem>();
+        private readonly List<SignItem> signStore = [];
 
         /// <summary>
         /// The Transaction managed by this instance
@@ -56,7 +56,7 @@ namespace Neo.Network.RPC
         public TransactionManager(Transaction tx, RpcClient rpcClient)
         {
             this.tx = tx;
-            this.context = new ContractParametersContext(null, tx, rpcClient.protocolSettings.Network);
+            context = new ContractParametersContext(null, tx, rpcClient.protocolSettings.Network);
             this.rpcClient = rpcClient;
         }
 
@@ -98,7 +98,7 @@ namespace Neo.Network.RPC
         /// <param name="publicKeys">The Public Keys construct the multiple signature contract</param>
         public TransactionManager AddMultiSig(KeyPair key, int m, params ECPoint[] publicKeys)
         {
-            Contract contract = Contract.CreateMultiSigContract(m, publicKeys);
+            var contract = Contract.CreateMultiSigContract(m, publicKeys);
             AddSignItem(contract, key);
             return this;
         }
@@ -111,8 +111,8 @@ namespace Neo.Network.RPC
         /// <param name="publicKeys">The Public Keys construct the multiple signature contract</param>
         public TransactionManager AddMultiSig(KeyPair[] keys, int m, params ECPoint[] publicKeys)
         {
-            Contract contract = Contract.CreateMultiSigContract(m, publicKeys);
-            for (int i = 0; i < keys.Length; i++)
+            var contract = Contract.CreateMultiSigContract(m, publicKeys);
+            for (var i = 0; i < keys.Length; i++)
             {
                 AddSignItem(contract, keys[i]);
             }
@@ -126,10 +126,10 @@ namespace Neo.Network.RPC
                 throw new Exception($"Add SignItem error: Mismatch ScriptHash ({contract.ScriptHash})");
             }
 
-            SignItem item = signStore.FirstOrDefault(p => p.Contract.ScriptHash == contract.ScriptHash);
+            var item = signStore.FirstOrDefault(p => p.Contract.ScriptHash == contract.ScriptHash);
             if (item is null)
             {
-                signStore.Add(new SignItem { Contract = contract, KeyPairs = new HashSet<KeyPair> { key } });
+                signStore.Add(new SignItem { Contract = contract, KeyPairs = [key] });
             }
             else if (!item.KeyPairs.Contains(key))
             {
@@ -181,11 +181,11 @@ namespace Neo.Network.RPC
                 throw new InvalidOperationException($"Insufficient GAS in address: {Tx.Sender.ToAddress(rpcClient.protocolSettings.AddressVersion)}");
 
             // Sign with signStore
-            for (int i = 0; i < signStore.Count; i++)
+            for (var i = 0; i < signStore.Count; i++)
             {
                 foreach (var key in signStore[i].KeyPairs)
                 {
-                    byte[] signature = Tx.Sign(key, rpcClient.protocolSettings.Network);
+                    var signature = Tx.Sign(key, rpcClient.protocolSettings.Network);
                     if (!context.AddSignature(signStore[i].Contract, key.PublicKey, signature))
                     {
                         throw new Exception("AddSignature failed!");
@@ -209,7 +209,7 @@ namespace Neo.Network.RPC
                 if (item.Contract.ScriptHash == hash) return item.Contract.Script;
             }
 
-            return Array.Empty<byte>();
+            return [];
         }
     }
 }

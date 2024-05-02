@@ -43,7 +43,7 @@ namespace Neo.Network.RPC
         public async Task<BigInteger> BalanceOfAsync(UInt160 scriptHash, UInt160 account)
         {
             var result = await TestInvokeAsync(scriptHash, "balanceOf", account).ConfigureAwait(false);
-            BigInteger balance = result.Stack.Single().GetInteger();
+            var balance = result.Stack.Single().GetInteger();
             return balance;
         }
 
@@ -88,7 +88,7 @@ namespace Neo.Network.RPC
         public async Task<RpcNep17TokenInfo> GetTokenInfoAsync(UInt160 scriptHash)
         {
             var contractState = await rpcClient.GetContractStateAsync(scriptHash.ToString()).ConfigureAwait(false);
-            byte[] script = Concat(
+            var script = Concat(
                 scriptHash.MakeScript("symbol"),
                 scriptHash.MakeScript("decimals"),
                 scriptHash.MakeScript("totalSupply"));
@@ -108,7 +108,7 @@ namespace Neo.Network.RPC
         public async Task<RpcNep17TokenInfo> GetTokenInfoAsync(string contractHash)
         {
             var contractState = await rpcClient.GetContractStateAsync(contractHash).ConfigureAwait(false);
-            byte[] script = Concat(
+            var script = Concat(
                 contractState.Hash.MakeScript("symbol"),
                 contractState.Hash.MakeScript("decimals"),
                 contractState.Hash.MakeScript("totalSupply"));
@@ -138,12 +138,12 @@ namespace Neo.Network.RPC
         public async Task<Transaction> CreateTransferTxAsync(UInt160 scriptHash, KeyPair fromKey, UInt160 to, BigInteger amount, object data = null, bool addAssert = true)
         {
             var sender = Contract.CreateSignatureRedeemScript(fromKey.PublicKey).ToScriptHash();
-            Signer[] signers = new[] { new Signer { Scopes = WitnessScope.CalledByEntry, Account = sender } };
-            byte[] script = scriptHash.MakeScript("transfer", sender, to, amount, data);
-            if (addAssert) script = script.Concat(new[] { (byte)OpCode.ASSERT }).ToArray();
+            Signer[] signers = [new Signer { Scopes = WitnessScope.CalledByEntry, Account = sender }];
+            var script = scriptHash.MakeScript("transfer", sender, to, amount, data);
+            if (addAssert) script = [.. script, .. new[] { (byte)OpCode.ASSERT }];
 
             TransactionManagerFactory factory = new(rpcClient);
-            TransactionManager manager = await factory.MakeTransactionAsync(script, signers).ConfigureAwait(false);
+            var manager = await factory.MakeTransactionAsync(script, signers).ConfigureAwait(false);
 
             return await manager
                 .AddSignature(fromKey)
@@ -167,12 +167,12 @@ namespace Neo.Network.RPC
             if (m > fromKeys.Length)
                 throw new ArgumentException($"Need at least {m} KeyPairs for signing!");
             var sender = Contract.CreateMultiSigContract(m, pubKeys).ScriptHash;
-            Signer[] signers = new[] { new Signer { Scopes = WitnessScope.CalledByEntry, Account = sender } };
-            byte[] script = scriptHash.MakeScript("transfer", sender, to, amount, data);
-            if (addAssert) script = script.Concat(new[] { (byte)OpCode.ASSERT }).ToArray();
+            Signer[] signers = [new Signer { Scopes = WitnessScope.CalledByEntry, Account = sender }];
+            var script = scriptHash.MakeScript("transfer", sender, to, amount, data);
+            if (addAssert) script = [.. script, .. new[] { (byte)OpCode.ASSERT }];
 
             TransactionManagerFactory factory = new(rpcClient);
-            TransactionManager manager = await factory.MakeTransactionAsync(script, signers).ConfigureAwait(false);
+            var manager = await factory.MakeTransactionAsync(script, signers).ConfigureAwait(false);
 
             return await manager
                 .AddMultiSig(fromKeys, m, pubKeys)

@@ -44,7 +44,7 @@ namespace Neo.Network.RPC
             baseAddress = url;
             if (!string.IsNullOrEmpty(rpcUser) && !string.IsNullOrEmpty(rpcPass))
             {
-                string token = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{rpcUser}:{rpcPass}"));
+                var token = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{rpcUser}:{rpcPass}"));
                 httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", token);
             }
             this.protocolSettings = protocolSettings ?? ProtocolSettings.Default;
@@ -169,7 +169,7 @@ namespace Neo.Network.RPC
         /// </summary>
         public async Task<string> GetBlockHexAsync(string hashOrIndex)
         {
-            var result = int.TryParse(hashOrIndex, out int index)
+            var result = int.TryParse(hashOrIndex, out var index)
                 ? await RpcSendAsync(GetRpcName(), index).ConfigureAwait(false)
                 : await RpcSendAsync(GetRpcName(), hashOrIndex).ConfigureAwait(false);
             return result.AsString();
@@ -180,7 +180,7 @@ namespace Neo.Network.RPC
         /// </summary>
         public async Task<RpcBlock> GetBlockAsync(string hashOrIndex)
         {
-            var result = int.TryParse(hashOrIndex, out int index)
+            var result = int.TryParse(hashOrIndex, out var index)
                 ? await RpcSendAsync(GetRpcName(), index, true).ConfigureAwait(false)
                 : await RpcSendAsync(GetRpcName(), hashOrIndex, true).ConfigureAwait(false);
 
@@ -219,7 +219,7 @@ namespace Neo.Network.RPC
         /// </summary>
         public async Task<string> GetBlockHeaderHexAsync(string hashOrIndex)
         {
-            var result = int.TryParse(hashOrIndex, out int index)
+            var result = int.TryParse(hashOrIndex, out var index)
                 ? await RpcSendAsync(GetRpcName(), index).ConfigureAwait(false)
                 : await RpcSendAsync(GetRpcName(), hashOrIndex).ConfigureAwait(false);
             return result.AsString();
@@ -230,7 +230,7 @@ namespace Neo.Network.RPC
         /// </summary>
         public async Task<RpcBlockHeader> GetBlockHeaderAsync(string hashOrIndex)
         {
-            var result = int.TryParse(hashOrIndex, out int index)
+            var result = int.TryParse(hashOrIndex, out var index)
                 ? await RpcSendAsync(GetRpcName(), index, true).ConfigureAwait(false)
                 : await RpcSendAsync(GetRpcName(), hashOrIndex, true).ConfigureAwait(false);
 
@@ -331,7 +331,7 @@ namespace Neo.Network.RPC
         /// </summary>
         public async Task<string> GetStorageAsync(string scriptHashOrId, string key)
         {
-            var result = int.TryParse(scriptHashOrId, out int id)
+            var result = int.TryParse(scriptHashOrId, out var id)
                 ? await RpcSendAsync(GetRpcName(), id, key).ConfigureAwait(false)
                 : await RpcSendAsync(GetRpcName(), scriptHashOrId, key).ConfigureAwait(false);
             return result.AsString();
@@ -436,7 +436,7 @@ namespace Neo.Network.RPC
             {
                 parameters.Add(signer.Select(p => p.ToJson()).ToArray());
             }
-            var result = await RpcSendAsync(GetRpcName(), parameters.ToArray()).ConfigureAwait(false);
+            var result = await RpcSendAsync(GetRpcName(), [.. parameters]).ConfigureAwait(false);
             return RpcInvokeResult.FromJson((JObject)result);
         }
 
@@ -451,7 +451,7 @@ namespace Neo.Network.RPC
             {
                 parameters.Add(signers.Select(p => p.ToJson()).ToArray());
             }
-            var result = await RpcSendAsync(GetRpcName(), parameters.ToArray()).ConfigureAwait(false);
+            var result = await RpcSendAsync(GetRpcName(), [.. parameters]).ConfigureAwait(false);
             return RpcInvokeResult.FromJson((JObject)result);
         }
 
@@ -568,8 +568,8 @@ namespace Neo.Network.RPC
         public async Task<BigDecimal> GetWalletBalanceAsync(string assetId)
         {
             var result = await RpcSendAsync(GetRpcName(), assetId).ConfigureAwait(false);
-            BigInteger balance = BigInteger.Parse(result["balance"].AsString());
-            byte decimals = await new Nep17API(this).DecimalsAsync(UInt160.Parse(assetId.AsScriptHash())).ConfigureAwait(false);
+            var balance = BigInteger.Parse(result["balance"].AsString());
+            var decimals = await new Nep17API(this).DecimalsAsync(UInt160.Parse(assetId.AsScriptHash())).ConfigureAwait(false);
             return new BigDecimal(balance, decimals);
         }
 
@@ -633,7 +633,7 @@ namespace Neo.Network.RPC
             }
             parameters.Add(outputs.Select(p => p.ToJson(protocolSettings)).ToArray());
 
-            return (JObject)await RpcSendAsync(GetRpcName(), paraArgs: parameters.ToArray()).ConfigureAwait(false);
+            return (JObject)await RpcSendAsync(GetRpcName(), paraArgs: [.. parameters]).ConfigureAwait(false);
         }
 
         /// <summary>

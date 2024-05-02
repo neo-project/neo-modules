@@ -48,7 +48,7 @@ namespace Neo.Network.RPC
         /// <returns></returns>
         public Task<decimal> GetUnclaimedGasAsync(string account)
         {
-            UInt160 accountHash = Utility.GetScriptHash(account, rpcClient.protocolSettings);
+            var accountHash = Utility.GetScriptHash(account, rpcClient.protocolSettings);
             return GetUnclaimedGasAsync(accountHash);
         }
 
@@ -59,10 +59,10 @@ namespace Neo.Network.RPC
         /// <returns></returns>
         public async Task<decimal> GetUnclaimedGasAsync(UInt160 account)
         {
-            UInt160 scriptHash = NativeContract.NEO.Hash;
+            var scriptHash = NativeContract.NEO.Hash;
             var blockCount = await rpcClient.GetBlockCountAsync().ConfigureAwait(false);
             var result = await nep17API.TestInvokeAsync(scriptHash, "unclaimedGas", account, blockCount - 1).ConfigureAwait(false);
-            BigInteger balance = result.Stack.Single().GetInteger();
+            var balance = result.Stack.Single().GetInteger();
             return ((decimal)balance) / (long)NativeContract.GAS.Factor;
         }
 
@@ -74,7 +74,7 @@ namespace Neo.Network.RPC
         /// <returns></returns>
         public async Task<uint> GetNeoBalanceAsync(string account)
         {
-            BigInteger balance = await GetTokenBalanceAsync(NativeContract.NEO.Hash.ToString(), account).ConfigureAwait(false);
+            var balance = await GetTokenBalanceAsync(NativeContract.NEO.Hash.ToString(), account).ConfigureAwait(false);
             return (uint)balance;
         }
 
@@ -86,7 +86,7 @@ namespace Neo.Network.RPC
         /// <returns></returns>
         public async Task<decimal> GetGasBalanceAsync(string account)
         {
-            BigInteger balance = await GetTokenBalanceAsync(NativeContract.GAS.Hash.ToString(), account).ConfigureAwait(false);
+            var balance = await GetTokenBalanceAsync(NativeContract.GAS.Hash.ToString(), account).ConfigureAwait(false);
             return ((decimal)balance) / (long)NativeContract.GAS.Factor;
         }
 
@@ -99,8 +99,8 @@ namespace Neo.Network.RPC
         /// <returns></returns>
         public Task<BigInteger> GetTokenBalanceAsync(string tokenHash, string account)
         {
-            UInt160 scriptHash = Utility.GetScriptHash(tokenHash, rpcClient.protocolSettings);
-            UInt160 accountHash = Utility.GetScriptHash(account, rpcClient.protocolSettings);
+            var scriptHash = Utility.GetScriptHash(tokenHash, rpcClient.protocolSettings);
+            var accountHash = Utility.GetScriptHash(account, rpcClient.protocolSettings);
             return nep17API.BalanceOfAsync(scriptHash, accountHash);
         }
 
@@ -114,7 +114,7 @@ namespace Neo.Network.RPC
         /// <returns>The transaction sended</returns>
         public Task<Transaction> ClaimGasAsync(string key, bool addAssert = true)
         {
-            KeyPair keyPair = Utility.GetKeyPair(key);
+            var keyPair = Utility.GetKeyPair(key);
             return ClaimGasAsync(keyPair, addAssert);
         }
 
@@ -127,9 +127,9 @@ namespace Neo.Network.RPC
         /// <returns>The transaction sended</returns>
         public async Task<Transaction> ClaimGasAsync(KeyPair keyPair, bool addAssert = true)
         {
-            UInt160 toHash = Contract.CreateSignatureRedeemScript(keyPair.PublicKey).ToScriptHash();
-            BigInteger balance = await nep17API.BalanceOfAsync(NativeContract.NEO.Hash, toHash).ConfigureAwait(false);
-            Transaction transaction = await nep17API.CreateTransferTxAsync(NativeContract.NEO.Hash, keyPair, toHash, balance, null, addAssert).ConfigureAwait(false);
+            var toHash = Contract.CreateSignatureRedeemScript(keyPair.PublicKey).ToScriptHash();
+            var balance = await nep17API.BalanceOfAsync(NativeContract.NEO.Hash, toHash).ConfigureAwait(false);
+            var transaction = await nep17API.CreateTransferTxAsync(NativeContract.NEO.Hash, keyPair, toHash, balance, null, addAssert).ConfigureAwait(false);
             await rpcClient.SendRawTransactionAsync(transaction).ConfigureAwait(false);
             return transaction;
         }
@@ -147,12 +147,12 @@ namespace Neo.Network.RPC
         /// <returns></returns>
         public async Task<Transaction> TransferAsync(string tokenHash, string fromKey, string toAddress, decimal amount, object data = null, bool addAssert = true)
         {
-            UInt160 scriptHash = Utility.GetScriptHash(tokenHash, rpcClient.protocolSettings);
+            var scriptHash = Utility.GetScriptHash(tokenHash, rpcClient.protocolSettings);
             var decimals = await nep17API.DecimalsAsync(scriptHash).ConfigureAwait(false);
 
-            KeyPair from = Utility.GetKeyPair(fromKey);
-            UInt160 to = Utility.GetScriptHash(toAddress, rpcClient.protocolSettings);
-            BigInteger amountInteger = amount.ToBigInteger(decimals);
+            var from = Utility.GetKeyPair(fromKey);
+            var to = Utility.GetScriptHash(toAddress, rpcClient.protocolSettings);
+            var amountInteger = amount.ToBigInteger(decimals);
             return await TransferAsync(scriptHash, from, to, amountInteger, data, addAssert).ConfigureAwait(false);
         }
 
@@ -168,7 +168,7 @@ namespace Neo.Network.RPC
         /// <returns></returns>
         public async Task<Transaction> TransferAsync(UInt160 scriptHash, KeyPair from, UInt160 to, BigInteger amountInteger, object data = null, bool addAssert = true)
         {
-            Transaction transaction = await nep17API.CreateTransferTxAsync(scriptHash, from, to, amountInteger, data, addAssert).ConfigureAwait(false);
+            var transaction = await nep17API.CreateTransferTxAsync(scriptHash, from, to, amountInteger, data, addAssert).ConfigureAwait(false);
             await rpcClient.SendRawTransactionAsync(transaction).ConfigureAwait(false);
             return transaction;
         }
@@ -187,7 +187,7 @@ namespace Neo.Network.RPC
         /// <returns></returns>
         public async Task<Transaction> TransferAsync(UInt160 scriptHash, int m, ECPoint[] pubKeys, KeyPair[] keys, UInt160 to, BigInteger amountInteger, object data = null, bool addAssert = true)
         {
-            Transaction transaction = await nep17API.CreateTransferTxAsync(scriptHash, m, pubKeys, keys, to, amountInteger, data, addAssert).ConfigureAwait(false);
+            var transaction = await nep17API.CreateTransferTxAsync(scriptHash, m, pubKeys, keys, to, amountInteger, data, addAssert).ConfigureAwait(false);
             await rpcClient.SendRawTransactionAsync(transaction).ConfigureAwait(false);
             return transaction;
         }
@@ -200,7 +200,7 @@ namespace Neo.Network.RPC
         /// <returns>the Transaction state, including vmState and blockhash</returns>
         public async Task<RpcTransaction> WaitTransactionAsync(Transaction transaction, int timeout = 60)
         {
-            DateTime deadline = DateTime.UtcNow.AddSeconds(timeout);
+            var deadline = DateTime.UtcNow.AddSeconds(timeout);
             RpcTransaction rpcTx = null;
             while (rpcTx == null || rpcTx.Confirmations == null)
             {

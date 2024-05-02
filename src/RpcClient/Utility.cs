@@ -29,12 +29,12 @@ namespace Neo.Network.RPC
     {
         private static (BigInteger numerator, BigInteger denominator) Fraction(decimal d)
         {
-            int[] bits = decimal.GetBits(d);
-            BigInteger numerator = (1 - ((bits[3] >> 30) & 2)) *
+            var bits = decimal.GetBits(d);
+            var numerator = (1 - ((bits[3] >> 30) & 2)) *
                                    unchecked(((BigInteger)(uint)bits[2] << 64) |
                                              ((BigInteger)(uint)bits[1] << 32) |
                                               (uint)bits[0]);
-            BigInteger denominator = BigInteger.Pow(10, (bits[3] >> 16) & 0xff);
+            var denominator = BigInteger.Pow(10, (bits[3] >> 16) & 0xff);
             return (numerator, denominator);
         }
 
@@ -107,14 +107,14 @@ namespace Neo.Network.RPC
         /// <returns></returns>
         public static BigInteger ToBigInteger(this decimal amount, uint decimals)
         {
-            BigInteger factor = BigInteger.Pow(10, (int)decimals);
+            var factor = BigInteger.Pow(10, (int)decimals);
             var (numerator, denominator) = Fraction(amount);
             if (factor < denominator)
             {
                 throw new ArgumentException("The decimal places is too long.");
             }
 
-            BigInteger res = factor * numerator / denominator;
+            var res = factor * numerator / denominator;
             return res;
         }
 
@@ -129,7 +129,7 @@ namespace Neo.Network.RPC
 
         public static JObject BlockToJson(Block block, ProtocolSettings protocolSettings)
         {
-            JObject json = block.ToJson(protocolSettings);
+            var json = block.ToJson(protocolSettings);
             json["tx"] = block.Transactions.Select(p => TransactionToJson(p, protocolSettings)).ToArray();
             return json;
         }
@@ -168,7 +168,7 @@ namespace Neo.Network.RPC
 
         public static JObject TransactionToJson(Transaction tx, ProtocolSettings protocolSettings)
         {
-            JObject json = tx.ToJson(protocolSettings);
+            var json = tx.ToJson(protocolSettings);
             json["sysfee"] = tx.SystemFee.ToString();
             json["netfee"] = tx.NetworkFee.ToString();
             return json;
@@ -188,7 +188,7 @@ namespace Neo.Network.RPC
 
         public static TransactionAttribute TransactionAttributeFromJson(JObject json)
         {
-            TransactionAttributeType usage = Enum.Parse<TransactionAttributeType>(json["type"].AsString());
+            var usage = Enum.Parse<TransactionAttributeType>(json["type"].AsString());
             return usage switch
             {
                 TransactionAttributeType.HighPriority => new HighPriorityAttribute(),
@@ -247,7 +247,7 @@ namespace Neo.Network.RPC
 
         public static StackItem StackItemFromJson(JObject json)
         {
-            StackItemType type = json["type"].GetEnum<StackItemType>();
+            var type = json["type"].GetEnum<StackItemType>();
             switch (type)
             {
                 case StackItemType.Boolean:
@@ -259,12 +259,12 @@ namespace Neo.Network.RPC
                 case StackItemType.Integer:
                     return BigInteger.Parse(json["value"].AsString());
                 case StackItemType.Array:
-                    Array array = new();
+                    Array array = [];
                     foreach (JObject item in (JArray)json["value"])
                         array.Add(StackItemFromJson(item));
                     return array;
                 case StackItemType.Struct:
-                    Struct @struct = new();
+                    Struct @struct = [];
                     foreach (JObject item in (JArray)json["value"])
                         @struct.Add(StackItemFromJson(item));
                     return @struct;
@@ -272,7 +272,7 @@ namespace Neo.Network.RPC
                     Map map = new();
                     foreach (var item in (JArray)json["value"])
                     {
-                        PrimitiveType key = (PrimitiveType)StackItemFromJson((JObject)item["key"]);
+                        var key = (PrimitiveType)StackItemFromJson((JObject)item["key"]);
                         map[key] = StackItemFromJson((JObject)item["value"]);
                     }
                     return map;

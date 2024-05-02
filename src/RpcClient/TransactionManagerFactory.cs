@@ -38,7 +38,7 @@ namespace Neo.Network.RPC
         /// <returns></returns>
         public async Task<TransactionManager> MakeTransactionAsync(ReadOnlyMemory<byte> script, Signer[] signers = null, TransactionAttribute[] attributes = null)
         {
-            RpcInvokeResult invokeResult = await rpcClient.InvokeScriptAsync(script, signers).ConfigureAwait(false);
+            var invokeResult = await rpcClient.InvokeScriptAsync(script, signers).ConfigureAwait(false);
             return await MakeTransactionAsync(script, invokeResult.GasConsumed, signers, attributes).ConfigureAwait(false);
         }
 
@@ -52,17 +52,17 @@ namespace Neo.Network.RPC
         /// <returns></returns>
         public async Task<TransactionManager> MakeTransactionAsync(ReadOnlyMemory<byte> script, long systemFee, Signer[] signers = null, TransactionAttribute[] attributes = null)
         {
-            uint blockCount = await rpcClient.GetBlockCountAsync().ConfigureAwait(false) - 1;
+            var blockCount = await rpcClient.GetBlockCountAsync().ConfigureAwait(false) - 1;
 
             var tx = new Transaction
             {
                 Version = 0,
                 Nonce = (uint)new Random().Next(),
                 Script = script,
-                Signers = signers ?? Array.Empty<Signer>(),
+                Signers = signers ?? [],
                 ValidUntilBlock = blockCount - 1 + rpcClient.protocolSettings.MaxValidUntilBlockIncrement,
                 SystemFee = systemFee,
-                Attributes = attributes ?? Array.Empty<TransactionAttribute>(),
+                Attributes = attributes ?? [],
             };
 
             return new TransactionManager(tx, rpcClient);
