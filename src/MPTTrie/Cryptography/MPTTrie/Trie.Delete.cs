@@ -80,8 +80,8 @@ namespace Neo.Cryptography.MPTTrie
                         }
                         if (!result) return false;
                         if (!full) cache.DeleteNode(oldHash);
-                        List<byte> childrenIndexes = new List<byte>(Node.BranchChildCount);
-                        for (int i = 0; i < Node.BranchChildCount; i++)
+                        var childrenIndexes = new List<byte>(Node.BranchChildCount);
+                        for (var i = 0; i < Node.BranchChildCount; i++)
                         {
                             if (node.Children[i].IsEmpty) continue;
                             childrenIndexes.Add((byte)i);
@@ -113,7 +113,7 @@ namespace Neo.Cryptography.MPTTrie
                             node = lastChild;
                             return true;
                         }
-                        node = Node.NewExtension(childrenIndexes.ToArray(), lastChild);
+                        node = Node.NewExtension([.. childrenIndexes], lastChild);
                         cache.PutNode(node);
                         return true;
                     }

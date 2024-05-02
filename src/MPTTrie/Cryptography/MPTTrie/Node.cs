@@ -20,14 +20,14 @@ namespace Neo.Cryptography.MPTTrie
         private NodeType type;
         private UInt256 hash;
         public int Reference;
-        public UInt256 Hash => hash ??= new UInt256(Crypto.Hash256(this.ToArrayWithoutReference()));
+        public UInt256 Hash => hash ??= new UInt256(Crypto.Hash256(ToArrayWithoutReference()));
         public NodeType Type => type;
         public bool IsEmpty => type == NodeType.Empty;
         public int Size
         {
             get
             {
-                int size = sizeof(NodeType);
+                var size = sizeof(NodeType);
                 switch (type)
                 {
                     case NodeType.BranchNode:
@@ -127,8 +127,8 @@ namespace Neo.Cryptography.MPTTrie
 
         public byte[] ToArrayWithoutReference()
         {
-            using MemoryStream ms = new MemoryStream();
-            using BinaryWriter writer = new BinaryWriter(ms, Utility.StrictUTF8, true);
+            using var ms = new MemoryStream();
+            using var writer = new BinaryWriter(ms, Utility.StrictUTF8, true);
 
             SerializeWithoutReference(writer);
             writer.Flush();
@@ -193,7 +193,7 @@ namespace Neo.Cryptography.MPTTrie
                         Reference = Reference,
                         Children = new Node[BranchChildCount],
                     };
-                    for (int i = 0; i < BranchChildCount; i++)
+                    for (var i = 0; i < BranchChildCount; i++)
                     {
                         n.Children[i] = Children[i].CloneAsChild();
                     }

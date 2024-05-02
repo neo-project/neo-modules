@@ -17,7 +17,7 @@ namespace Neo.Cryptography.MPTTrie
     {
         public static int CompareTo(this ReadOnlySpan<byte> arr1, ReadOnlySpan<byte> arr2)
         {
-            for (int i = 0; i < arr1.Length && i < arr2.Length; i++)
+            for (var i = 0; i < arr1.Length && i < arr2.Length; i++)
             {
                 var r = arr1[i].CompareTo(arr2[i]);
                 if (r != 0) return r;

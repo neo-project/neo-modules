@@ -76,7 +76,7 @@ namespace Neo.Cryptography.MPTTrie
 
         private static byte[] Key(byte[] hash)
         {
-            byte[] buffer = new byte[hash.Length + 1];
+            var buffer = new byte[hash.Length + 1];
             buffer[0] = Prefix;
             Buffer.BlockCopy(hash, 0, buffer, 1, hash.Length);
             return buffer;
@@ -85,9 +85,9 @@ namespace Neo.Cryptography.MPTTrie
         public static byte[] VerifyProof(UInt256 root, byte[] key, HashSet<byte[]> proof)
         {
             using var memoryStore = new MemoryStore();
-            foreach (byte[] data in proof)
+            foreach (var data in proof)
                 memoryStore.Put(Key(Crypto.Hash256(data)), Concat(data, new byte[] { 1 }));
-            using ISnapshot snapshot = memoryStore.GetSnapshot();
+            using var snapshot = memoryStore.GetSnapshot();
             var trie = new Trie(snapshot, root, false);
             return trie[key];
         }

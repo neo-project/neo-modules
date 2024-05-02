@@ -26,15 +26,15 @@ namespace Neo.Cryptography.MPTTrie
         public Trie(ISnapshot store, UInt256 root, bool full_state = false)
         {
             this.store = store ?? throw new ArgumentNullException(nameof(store));
-            this.cache = new Cache(store, Prefix);
+            cache = new Cache(store, Prefix);
             this.root = root is null ? new Node() : Node.NewHash(root);
-            this.full = full_state;
+            full = full_state;
         }
 
         private static byte[] ToNibbles(ReadOnlySpan<byte> path)
         {
             var result = new byte[path.Length * 2];
-            for (int i = 0; i < path.Length; i++)
+            for (var i = 0; i < path.Length; i++)
             {
                 result[i * 2] = (byte)(path[i] >> 4);
                 result[i * 2 + 1] = (byte)(path[i] & 0x0F);
@@ -46,7 +46,7 @@ namespace Neo.Cryptography.MPTTrie
         {
             if (path.Length % 2 != 0) throw new FormatException($"MPTTrie.FromNibbles invalid path.");
             var key = new byte[path.Length / 2];
-            for (int i = 0; i < key.Length; i++)
+            for (var i = 0; i < key.Length; i++)
             {
                 key[i] = (byte)(path[i * 2] << 4);
                 key[i] |= path[i * 2 + 1];

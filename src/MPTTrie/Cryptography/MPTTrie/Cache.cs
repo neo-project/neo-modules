@@ -34,7 +34,7 @@ namespace Neo.Cryptography.MPTTrie
 
         private readonly ISnapshot store;
         private readonly byte prefix;
-        private readonly Dictionary<UInt256, Trackable> cache = new Dictionary<UInt256, Trackable>();
+        private readonly Dictionary<UInt256, Trackable> cache = [];
 
         public Cache(ISnapshot store, byte prefix)
         {
@@ -44,9 +44,9 @@ namespace Neo.Cryptography.MPTTrie
 
         private byte[] Key(UInt256 hash)
         {
-            byte[] buffer = new byte[UInt256.Length + 1];
-            using (MemoryStream ms = new MemoryStream(buffer, true))
-            using (BinaryWriter writer = new BinaryWriter(ms))
+            var buffer = new byte[UInt256.Length + 1];
+            using (var ms = new MemoryStream(buffer, true))
+            using (var writer = new BinaryWriter(ms))
             {
                 writer.Write(prefix);
                 hash.Serialize(writer);
@@ -56,7 +56,7 @@ namespace Neo.Cryptography.MPTTrie
 
         public Node Resolve(UInt256 hash)
         {
-            if (cache.TryGetValue(hash, out Trackable t))
+            if (cache.TryGetValue(hash, out var t))
             {
                 return t.Node?.Clone();
             }
