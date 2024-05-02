@@ -56,7 +56,7 @@ namespace Neo.Plugins
         private int counter;
         private NeoSystem System;
 
-        private readonly Dictionary<string, IOracleProtocol> protocols = new Dictionary<string, IOracleProtocol>();
+        private readonly Dictionary<string, IOracleProtocol> protocols = [];
 
         public override string Description => "Built-in oracle plugin";
 
@@ -124,7 +124,7 @@ namespace Neo.Plugins
                 ConsoleHelper.Warning("Please open wallet first!");
                 return;
             }
-            if (!CheckOracleAvaiblable(System.StoreView, out ECPoint[] oracles))
+            if (!CheckOracleAvaiblable(System.StoreView, out var oracles))
             {
                 ConsoleHelper.Warning("The oracle service is unavailable");
                 return;
@@ -171,7 +171,7 @@ namespace Neo.Plugins
                 OnStart();
             }
             if (status != OracleStatus.Running) return;
-            if (!CheckOracleAvaiblable(snapshot, out ECPoint[] oracles) || !CheckOracleAccount(wallet, oracles))
+            if (!CheckOracleAvaiblable(snapshot, out var oracles) || !CheckOracleAccount(wallet, oracles))
                 OnStop();
         }
 
@@ -179,8 +179,8 @@ namespace Neo.Plugins
         {
             try
             {
-                List<ulong> outOfDate = new();
-                List<Task> tasks = new();
+                List<ulong> outOfDate = [];
+                List<Task> tasks = [];
                 foreach (var (id, task) in pendingQueue)
                 {
                     var span = TimeProvider.Current.UtcNow - task.Timestamp;
@@ -193,14 +193,14 @@ namespace Neo.Plugins
                     if (span > TimeSpan.FromMilliseconds(RefreshIntervalMilliSeconds))
                     {
                         foreach (var account in wallet.GetAccounts())
-                            if (task.BackupSigns.TryGetValue(account.GetKey().PublicKey, out byte[] sign))
+                            if (task.BackupSigns.TryGetValue(account.GetKey().PublicKey, out var sign))
                                 tasks.Add(SendResponseSignatureAsync(id, sign, account.GetKey()));
                     }
                 }
 
                 await Task.WhenAll(tasks);
 
-                foreach (ulong requestId in outOfDate)
+                foreach (var requestId in outOfDate)
                     pendingQueue.TryRemove(requestId, out _);
                 foreach (var (key, value) in finishedCache)
                     if (TimeProvider.Current.UtcNow - value > TimeSpan.FromDays(3))
@@ -221,16 +221,16 @@ namespace Neo.Plugins
         public JObject SubmitOracleResponse(JArray _params)
         {
             status.Equals(OracleStatus.Running).True_Or(RpcError.OracleDisabled);
-            ECPoint oraclePub = ECPoint.DecodePoint(Convert.FromBase64String(_params[0].AsString()), ECCurve.Secp256r1);
-            ulong requestId = Result.Ok_Or(() => (ulong)_params[1].AsNumber(), RpcError.InvalidParams.WithData($"Invalid requestId: {_params[1]}"));
-            byte[] txSign = Result.Ok_Or(() => Convert.FromBase64String(_params[2].AsString()), RpcError.InvalidParams.WithData($"Invalid txSign: {_params[2]}"));
-            byte[] msgSign = Result.Ok_Or(() => Convert.FromBase64String(_params[3].AsString()), RpcError.InvalidParams.WithData($"Invalid msgSign: {_params[3]}"));
+            var oraclePub = ECPoint.DecodePoint(Convert.FromBase64String(_params[0].AsString()), ECCurve.Secp256r1);
+            var requestId = Result.Ok_Or(() => (ulong)_params[1].AsNumber(), RpcError.InvalidParams.WithData($"Invalid requestId: {_params[1]}"));
+            var txSign = Result.Ok_Or(() => Convert.FromBase64String(_params[2].AsString()), RpcError.InvalidParams.WithData($"Invalid txSign: {_params[2]}"));
+            var msgSign = Result.Ok_Or(() => Convert.FromBase64String(_params[3].AsString()), RpcError.InvalidParams.WithData($"Invalid msgSign: {_params[3]}"));
 
             finishedCache.ContainsKey(requestId).False_Or(RpcError.OracleRequestFinished);
 
             using (var snapshot = System.GetSnapshot())
             {
-                uint height = NativeContract.Ledger.CurrentIndex(snapshot) + 1;
+                var height = NativeContract.Ledger.CurrentIndex(snapshot) + 1;
                 var oracles = NativeContract.RoleManagement.GetDesignatedByRole(snapshot, Role.Oracle, height);
                 oracles.Any(p => p.Equals(oraclePub)).True_Or(RpcErrorFactory.OracleNotDesignatedNode(oraclePub));
                 NativeContract.Oracle.GetRequest(snapshot, requestId).NotNull_Or(RpcError.OracleRequestNotFound);
@@ -245,7 +245,7 @@ namespace Neo.Plugins
         {
             try
             {
-                using HttpResponseMessage response = await httpClient.PostAsync(url, new StringContent(content, Encoding.UTF8, "application/json"));
+                using var response = await httpClient.PostAsync(url, new StringContent(content, Encoding.UTF8, "application/json"));
                 response.EnsureSuccessStatusCode();
             }
             catch (Exception e)
@@ -269,9 +269,9 @@ namespace Neo.Plugins
         {
             Log($"[{req.OriginalTxid}] Process oracle request start:<{req.Url}>");
 
-            uint height = NativeContract.Ledger.CurrentIndex(snapshot) + 1;
+            var height = NativeContract.Ledger.CurrentIndex(snapshot) + 1;
 
-            (OracleResponseCode code, string data) = await ProcessUrlAsync(req.Url);
+            (var code, var data) = await ProcessUrlAsync(req.Url);
 
             Log($"[{req.OriginalTxid}] Process oracle request end:<{req.Url}>, responseCode:{code}, response:{data}");
 
@@ -297,8 +297,8 @@ namespace Neo.Plugins
 
                 Log($"[{req.OriginalTxid}]-({requestId}) Built response tx[[{responseTx.Hash}]], responseCode:{code}, result:{result.ToHexString()}, validUntilBlock:{responseTx.ValidUntilBlock}, backupTx:{backupTx.Hash}-{backupTx.ValidUntilBlock}");
 
-                List<Task> tasks = new List<Task>();
-                ECPoint[] oraclePublicKeys = NativeContract.RoleManagement.GetDesignatedByRole(snapshot, Role.Oracle, height);
+                var tasks = new List<Task>();
+                var oraclePublicKeys = NativeContract.RoleManagement.GetDesignatedByRole(snapshot, Role.Oracle, height);
                 foreach (var account in wallet.GetAccounts())
                 {
                     var oraclePub = account.GetKey()?.PublicKey;
@@ -325,7 +325,7 @@ namespace Neo.Plugins
                     foreach (var (id, request) in NativeContract.Oracle.GetRequests(snapshot))
                     {
                         if (cancelSource.IsCancellationRequested) break;
-                        if (!finishedCache.ContainsKey(id) && (!pendingQueue.TryGetValue(id, out OracleTask task) || task.Tx is null))
+                        if (!finishedCache.ContainsKey(id) && (!pendingQueue.TryGetValue(id, out var task) || task.Tx is null))
                             await ProcessRequestAsync(snapshot, request);
                     }
                 }
@@ -351,11 +351,11 @@ namespace Neo.Plugins
         {
             if (!Uri.TryCreate(url, UriKind.Absolute, out var uri))
                 return (OracleResponseCode.Error, $"Invalid url:<{url}>");
-            if (!protocols.TryGetValue(uri.Scheme, out IOracleProtocol protocol))
+            if (!protocols.TryGetValue(uri.Scheme, out var protocol))
                 return (OracleResponseCode.ProtocolNotSupported, $"Invalid Protocol:<{url}>");
 
             using CancellationTokenSource ctsTimeout = new(Settings.Default.MaxOracleTimeout);
-            using CancellationTokenSource ctsLinked = CancellationTokenSource.CreateLinkedTokenSource(cancelSource.Token, ctsTimeout.Token);
+            using var ctsLinked = CancellationTokenSource.CreateLinkedTokenSource(cancelSource.Token, ctsTimeout.Token);
 
             try
             {
@@ -373,7 +373,7 @@ namespace Neo.Plugins
             var n = oracleNodes.Length;
             var m = n - (n - 1) / 3;
             var oracleSignContract = Contract.CreateMultiSigContract(m, oracleNodes);
-            uint height = NativeContract.Ledger.CurrentIndex(snapshot);
+            var height = NativeContract.Ledger.CurrentIndex(snapshot);
             var validUntilBlock = requestTx.BlockIndex + settings.MaxValidUntilBlockIncrement;
             while (useCurrentHeight && validUntilBlock <= height)
             {
@@ -384,8 +384,8 @@ namespace Neo.Plugins
                 Version = 0,
                 Nonce = unchecked((uint)response.Id),
                 ValidUntilBlock = validUntilBlock,
-                Signers = new[]
-                {
+                Signers =
+                [
                     new Signer
                     {
                         Account = NativeContract.Oracle.Hash,
@@ -396,12 +396,12 @@ namespace Neo.Plugins
                         Account = oracleSignContract.ScriptHash,
                         Scopes = WitnessScope.None
                     }
-                },
+                ],
                 Attributes = new[] { response },
                 Script = OracleResponse.FixedScript,
                 Witnesses = new Witness[2]
             };
-            Dictionary<UInt160, Witness> witnessDict = new Dictionary<UInt160, Witness>
+            var witnessDict = new Dictionary<UInt160, Witness>
             {
                 [oracleSignContract.ScriptHash] = new Witness
                 {
@@ -415,7 +415,7 @@ namespace Neo.Plugins
                 }
             };
 
-            UInt160[] hashes = tx.GetScriptHashesForVerifying(snapshot);
+            var hashes = tx.GetScriptHashesForVerifying(snapshot);
             tx.Witnesses[0] = witnessDict[hashes[0]];
             tx.Witnesses[1] = witnessDict[hashes[1]];
 
@@ -423,7 +423,7 @@ namespace Neo.Plugins
 
             var oracleContract = NativeContract.ContractManagement.GetContract(snapshot, NativeContract.Oracle.Hash);
             var engine = ApplicationEngine.Create(TriggerType.Verification, tx, snapshot.CreateSnapshot(), settings: settings);
-            ContractMethodDescriptor md = oracleContract.Manifest.Abi.GetMethod("verify", -1);
+            var md = oracleContract.Manifest.Abi.GetMethod("verify", -1);
             engine.LoadContract(oracleContract, md, CallFlags.None);
             if (engine.Execute() != VMState.HALT) return null;
             tx.NetworkFee += engine.GasConsumed;
@@ -434,8 +434,8 @@ namespace Neo.Plugins
 
             // Base size for transaction: includes const_header + signers + script + hashes + witnesses, except attributes
 
-            int size_inv = 66 * m;
-            int size = Transaction.HeaderSize + tx.Signers.GetVarSize() + tx.Script.GetVarSize()
+            var size_inv = 66 * m;
+            var size = Transaction.HeaderSize + tx.Signers.GetVarSize() + tx.Script.GetVarSize()
                 + IO.Helper.GetVarSize(hashes.Length) + witnessDict[NativeContract.Oracle.Hash].Size
                 + IO.Helper.GetVarSize(size_inv) + size_inv + oracleSignContract.Script.GetVarSize();
 
@@ -509,24 +509,24 @@ namespace Neo.Plugins
             if (string.IsNullOrEmpty(filterArgs))
                 return Utility.StrictUTF8.GetBytes(input);
 
-            JToken beforeObject = JToken.Parse(input);
-            JArray afterObjects = beforeObject.JsonPath(filterArgs);
+            var beforeObject = JToken.Parse(input);
+            var afterObjects = beforeObject.JsonPath(filterArgs);
             return afterObjects.ToByteArray(false);
         }
 
         private bool CheckTxSign(DataCache snapshot, Transaction tx, ConcurrentDictionary<ECPoint, byte[]> OracleSigns)
         {
-            uint height = NativeContract.Ledger.CurrentIndex(snapshot) + 1;
+            var height = NativeContract.Ledger.CurrentIndex(snapshot) + 1;
             if (tx.ValidUntilBlock <= height)
             {
                 return false;
             }
-            ECPoint[] oraclesNodes = NativeContract.RoleManagement.GetDesignatedByRole(snapshot, Role.Oracle, height);
-            int neededThreshold = oraclesNodes.Length - (oraclesNodes.Length - 1) / 3;
+            var oraclesNodes = NativeContract.RoleManagement.GetDesignatedByRole(snapshot, Role.Oracle, height);
+            var neededThreshold = oraclesNodes.Length - (oraclesNodes.Length - 1) / 3;
             if (OracleSigns.Count >= neededThreshold && tx != null)
             {
                 var contract = Contract.CreateMultiSigContract(neededThreshold, oraclesNodes);
-                ScriptBuilder sb = new ScriptBuilder();
+                var sb = new ScriptBuilder();
                 foreach (var (_, sign) in OracleSigns.OrderBy(p => p.Key))
                 {
                     sb.EmitPush(sign);
@@ -545,7 +545,7 @@ namespace Neo.Plugins
 
         private static bool CheckOracleAvaiblable(DataCache snapshot, out ECPoint[] oracles)
         {
-            uint height = NativeContract.Ledger.CurrentIndex(snapshot) + 1;
+            var height = NativeContract.Ledger.CurrentIndex(snapshot) + 1;
             oracles = NativeContract.RoleManagement.GetDesignatedByRole(snapshot, Role.Oracle, height);
             return oracles.Length > 0;
         }

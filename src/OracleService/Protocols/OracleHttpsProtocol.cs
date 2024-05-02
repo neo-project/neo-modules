@@ -28,15 +28,15 @@ namespace Neo.Plugins
 
         public OracleHttpsProtocol()
         {
-            CustomAttributeData attribute = Assembly.GetExecutingAssembly().CustomAttributes.First(p => p.AttributeType == typeof(AssemblyInformationalVersionAttribute));
-            string version = (string)attribute.ConstructorArguments[0].Value;
+            var attribute = Assembly.GetExecutingAssembly().CustomAttributes.First(p => p.AttributeType == typeof(AssemblyInformationalVersionAttribute));
+            var version = (string)attribute.ConstructorArguments[0].Value;
             client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("NeoOracleService", version));
         }
 
         public void Configure()
         {
             client.DefaultRequestHeaders.Accept.Clear();
-            foreach (string type in Settings.Default.AllowedContentTypes)
+            foreach (var type in Settings.Default.AllowedContentTypes)
                 client.DefaultRequestHeaders.Accept.ParseAdd(type);
             client.Timeout = Settings.Default.Https.Timeout;
         }
@@ -53,12 +53,12 @@ namespace Neo.Plugins
             HttpResponseMessage message;
             try
             {
-                int redirects = 2;
+                var redirects = 2;
                 do
                 {
                     if (!Settings.Default.AllowPrivateHost)
                     {
-                        IPHostEntry entry = await Dns.GetHostEntryAsync(uri.Host, cancellation);
+                        var entry = await Dns.GetHostEntryAsync(uri.Host, cancellation);
                         if (entry.IsInternal())
                             return (OracleResponseCode.Forbidden, null);
                     }
@@ -87,7 +87,7 @@ namespace Neo.Plugins
             if (message.Content.Headers.ContentLength.HasValue && message.Content.Headers.ContentLength > OracleResponse.MaxResultSize)
                 return (OracleResponseCode.ResponseTooLarge, null);
 
-            byte[] buffer = new byte[OracleResponse.MaxResultSize + 1];
+            var buffer = new byte[OracleResponse.MaxResultSize + 1];
             var stream = message.Content.ReadAsStream(cancellation);
             var read = await stream.ReadAsync(buffer, 0, buffer.Length, cancellation);
 

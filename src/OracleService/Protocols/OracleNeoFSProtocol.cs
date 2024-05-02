@@ -32,7 +32,7 @@ namespace Neo.Plugins
 
         public OracleNeoFSProtocol(Wallet wallet, ECPoint[] oracles)
         {
-            byte[] key = oracles.Select(p => wallet.GetAccount(p)).Where(p => p is not null && p.HasKey && !p.Lock).FirstOrDefault().GetKey().PrivateKey;
+            var key = oracles.Select(p => wallet.GetAccount(p)).Where(p => p is not null && p.HasKey && !p.Lock).FirstOrDefault().GetKey().PrivateKey;
             privateKey = key.LoadPrivateKey();
         }
 
@@ -50,7 +50,7 @@ namespace Neo.Plugins
             Utility.Log(nameof(OracleNeoFSProtocol), LogLevel.Debug, $"Request: {uri.AbsoluteUri}");
             try
             {
-                (OracleResponseCode code, string data) = await GetAsync(uri, Settings.Default.NeoFS.EndPoint, cancellation);
+                (var code, var data) = await GetAsync(uri, Settings.Default.NeoFS.EndPoint, cancellation);
                 Utility.Log(nameof(OracleNeoFSProtocol), LogLevel.Debug, $"NeoFS result, code: {code}, data: {data}");
                 return (code, data);
             }
@@ -72,10 +72,10 @@ namespace Neo.Plugins
         /// <returns>Returns neofs object.</returns>
         private async Task<(OracleResponseCode, string)> GetAsync(Uri uri, string host, CancellationToken cancellation)
         {
-            string[] ps = uri.AbsolutePath.Split("/");
+            var ps = uri.AbsolutePath.Split("/");
             if (ps.Length < 2) throw new FormatException("Invalid neofs url");
-            ContainerID containerID = ContainerID.FromString(ps[0]);
-            ObjectID objectID = ObjectID.FromString(ps[1]);
+            var containerID = ContainerID.FromString(ps[0]);
+            var objectID = ObjectID.FromString(ps[1]);
             Address objectAddr = new()
             {
                 ContainerId = containerID,
@@ -102,11 +102,11 @@ namespace Neo.Plugins
             if (obj.PayloadSize > OracleResponse.MaxResultSize)
                 return (OracleResponseCode.ResponseTooLarge, "");
             var payload = new byte[obj.PayloadSize];
-            int offset = 0;
+            var offset = 0;
             while (true)
             {
                 if ((ulong)offset > obj.PayloadSize) return (OracleResponseCode.ResponseTooLarge, "");
-                (byte[] chunk, bool ok) = objReader.ReadChunk();
+                (var chunk, var ok) = objReader.ReadChunk();
                 if (!ok) break;
                 Array.Copy(chunk, 0, payload, offset, chunk.Length);
                 offset += chunk.Length;
@@ -117,7 +117,7 @@ namespace Neo.Plugins
         private static async Task<(OracleResponseCode, string)> GetRangeAsync(Client client, Address addr, string[] ps, CancellationToken cancellation)
         {
             if (ps.Length == 0) throw new FormatException("missing object range (expected 'Offset|Length')");
-            Range range = ParseRange(ps[0]);
+            var range = ParseRange(ps[0]);
             if (range.Length > OracleResponse.MaxResultSize) return (OracleResponseCode.ResponseTooLarge, "");
             var res = await client.GetObjectPayloadRangeData(addr, range, options: new CallOptions { Ttl = 2 }, context: cancellation);
             return (OracleResponseCode.Success, Utility.StrictUTF8.GetString(res));
@@ -133,22 +133,22 @@ namespace Neo.Plugins
         {
             if (ps.Length == 0 || ps[0] == "")
             {
-                Object obj = await client.GetObjectHeader(addr, options: new CallOptions { Ttl = 2 }, context: cancellation);
+                var obj = await client.GetObjectHeader(addr, options: new CallOptions { Ttl = 2 }, context: cancellation);
                 return $"\"{new UInt256(obj.PayloadChecksum.Sum.ToByteArray())}\"";
             }
-            Range range = ParseRange(ps[0]);
-            List<byte[]> hashes = await client.GetObjectPayloadRangeHash(addr, new List<Range>() { range }, ChecksumType.Sha256, Array.Empty<byte>(), new CallOptions { Ttl = 2 }, cancellation);
+            var range = ParseRange(ps[0]);
+            var hashes = await client.GetObjectPayloadRangeHash(addr, new List<Range>() { range }, ChecksumType.Sha256, [], new CallOptions { Ttl = 2 }, cancellation);
             if (hashes.Count == 0) throw new Exception("empty response, object range is invalid (expected 'Offset|Length')");
             return $"\"{new UInt256(hashes[0])}\"";
         }
 
         private static Range ParseRange(string s)
         {
-            string url = HttpUtility.UrlDecode(s);
-            int sepIndex = url.IndexOf("|");
+            var url = HttpUtility.UrlDecode(s);
+            var sepIndex = url.IndexOf("|");
             if (sepIndex < 0) throw new Exception("object range is invalid (expected 'Offset|Length')");
-            ulong offset = ulong.Parse(url[..sepIndex]);
-            ulong length = ulong.Parse(url[(sepIndex + 1)..]);
+            var offset = ulong.Parse(url[..sepIndex]);
+            var length = ulong.Parse(url[(sepIndex + 1)..]);
             return new Range() { Offset = offset, Length = length };
         }
     }
