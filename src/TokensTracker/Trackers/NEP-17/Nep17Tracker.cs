@@ -49,7 +49,7 @@ namespace Neo.Plugins.Trackers.NEP_17
             uint nep17TransferIndex = 0;
             var balanceChangeRecords = new HashSet<BalanceChangeRecord>();
 
-            foreach (Blockchain.ApplicationExecuted appExecuted in applicationExecutedList)
+            foreach (var appExecuted in applicationExecutedList)
             {
                 // Executions that fault won't modify storage, so we can skip them.
                 if (appExecuted.VMState.HasFlag(VMState.FAULT)) continue;
@@ -114,7 +114,7 @@ namespace Neo.Plugins.Trackers.NEP_17
             var key = new Nep17BalanceKey(balanceChanged.User, balanceChanged.Asset);
             using ScriptBuilder sb = new();
             sb.EmitDynamicCall(balanceChanged.Asset, "balanceOf", balanceChanged.User);
-            using ApplicationEngine engine = ApplicationEngine.Run(sb.ToArray(), snapshot, settings: _neoSystem.Settings, gas: 1700_0000);
+            using var engine = ApplicationEngine.Run(sb.ToArray(), snapshot, settings: _neoSystem.Settings, gas: 1700_0000);
 
             if (engine.State.HasFlag(VMState.FAULT) || engine.ResultStack.Count == 0)
             {
@@ -145,19 +145,19 @@ namespace Neo.Plugins.Trackers.NEP_17
         public JToken GetNep17Transfers(JArray _params)
         {
             _shouldTrackHistory.True_Or(RpcError.MethodNotFound);
-            UInt160 userScriptHash = GetScriptHashFromParam(_params[0].AsString());
+            var userScriptHash = GetScriptHashFromParam(_params[0].AsString());
             // If start time not present, default to 1 week of history.
-            ulong startTime = _params.Count > 1 ? (ulong)_params[1].AsNumber() :
+            var startTime = _params.Count > 1 ? (ulong)_params[1].AsNumber() :
                 (DateTime.UtcNow - TimeSpan.FromDays(7)).ToTimestampMS();
-            ulong endTime = _params.Count > 2 ? (ulong)_params[2].AsNumber() : DateTime.UtcNow.ToTimestampMS();
+            var endTime = _params.Count > 2 ? (ulong)_params[2].AsNumber() : DateTime.UtcNow.ToTimestampMS();
 
             (endTime >= startTime).True_Or(RpcError.InvalidParams);
 
             JObject json = new();
             json["address"] = userScriptHash.ToAddress(_neoSystem.Settings.AddressVersion);
-            JArray transfersSent = new();
+            JArray transfersSent = [];
             json["sent"] = transfersSent;
-            JArray transfersReceived = new();
+            JArray transfersReceived = [];
             json["received"] = transfersReceived;
             AddNep17Transfers(Nep17TransferSentPrefix, userScriptHash, startTime, endTime, transfersSent);
             AddNep17Transfers(Nep17TransferReceivedPrefix, userScriptHash, startTime, endTime, transfersReceived);
@@ -167,15 +167,15 @@ namespace Neo.Plugins.Trackers.NEP_17
         [RpcMethod]
         public JToken GetNep17Balances(JArray _params)
         {
-            UInt160 userScriptHash = GetScriptHashFromParam(_params[0].AsString());
+            var userScriptHash = GetScriptHashFromParam(_params[0].AsString());
 
             JObject json = new();
-            JArray balances = new();
+            JArray balances = [];
             json["address"] = userScriptHash.ToAddress(_neoSystem.Settings.AddressVersion);
             json["balance"] = balances;
 
-            int count = 0;
-            byte[] prefix = Key(Nep17BalancePrefix, userScriptHash);
+            var count = 0;
+            var prefix = Key(Nep17BalancePrefix, userScriptHash);
             foreach (var (key, value) in _db.FindPrefix<Nep17BalanceKey, TokenBalance>(prefix))
             {
                 if (NativeContract.ContractManagement.GetContract(_neoSystem.StoreView, key.AssetScriptHash) is null)

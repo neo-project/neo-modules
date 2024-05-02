@@ -40,7 +40,7 @@ namespace Neo.Plugins.Trackers.NEP_11
         {
             if (other is null) return 1;
             if (ReferenceEquals(this, other)) return 0;
-            int result = UserScriptHash.CompareTo(other.UserScriptHash);
+            var result = UserScriptHash.CompareTo(other.UserScriptHash);
             if (result != 0) return result;
             result = AssetScriptHash.CompareTo(other.AssetScriptHash);
             if (result != 0) return result;

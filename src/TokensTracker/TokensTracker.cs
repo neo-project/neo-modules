@@ -31,7 +31,7 @@ namespace Neo.Plugins
         private string[] _enabledTrackers;
         private IStore _db;
         private NeoSystem neoSystem;
-        private readonly List<TrackerBase> trackers = new();
+        private readonly List<TrackerBase> trackers = [];
 
         public override string Description => "Enquiries balances and transaction history of accounts through RPC";
 
@@ -49,7 +49,7 @@ namespace Neo.Plugins
 
         protected override void Configure()
         {
-            IConfigurationSection config = GetConfiguration();
+            var config = GetConfiguration();
             _dbPath = config.GetValue("DBPath", "TokensBalanceData");
             _shouldTrackHistory = config.GetValue("TrackHistory", true);
             _maxResults = config.GetValue("MaxResults", 1000u);
@@ -61,13 +61,13 @@ namespace Neo.Plugins
         {
             if (system.Settings.Network != _network) return;
             neoSystem = system;
-            string path = string.Format(_dbPath, neoSystem.Settings.Network.ToString("X8"));
+            var path = string.Format(_dbPath, neoSystem.Settings.Network.ToString("X8"));
             _db = neoSystem.LoadStore(GetFullPath(path));
             if (_enabledTrackers.Contains("NEP-11"))
                 trackers.Add(new Trackers.NEP_11.Nep11Tracker(_db, _maxResults, _shouldTrackHistory, neoSystem));
             if (_enabledTrackers.Contains("NEP-17"))
                 trackers.Add(new Trackers.NEP_17.Nep17Tracker(_db, _maxResults, _shouldTrackHistory, neoSystem));
-            foreach (TrackerBase tracker in trackers)
+            foreach (var tracker in trackers)
                 RpcServerPlugin.RegisterMethods(tracker, _network);
         }
 

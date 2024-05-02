@@ -28,11 +28,11 @@ namespace Neo.Plugins.Trackers.NEP_17
         {
             if (other is null) return 1;
             if (ReferenceEquals(this, other)) return 0;
-            int result = UserScriptHash.CompareTo(other.UserScriptHash);
+            var result = UserScriptHash.CompareTo(other.UserScriptHash);
             if (result != 0) return result;
-            int result2 = TimestampMS.CompareTo(other.TimestampMS);
+            var result2 = TimestampMS.CompareTo(other.TimestampMS);
             if (result2 != 0) return result2;
-            int result3 = AssetScriptHash.CompareTo(other.AssetScriptHash);
+            var result3 = AssetScriptHash.CompareTo(other.AssetScriptHash);
             if (result3 != 0) return result3;
             return BlockXferNotificationIndex.CompareTo(other.BlockXferNotificationIndex);
         }

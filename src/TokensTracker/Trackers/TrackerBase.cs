@@ -74,13 +74,13 @@ namespace Neo.Plugins.Trackers
                 startTimeBytes = BitConverter.GetBytes(startTime);
                 endTimeBytes = BitConverter.GetBytes(endTime);
             }
-            var transferPairs = _db.FindRange<TKey, TValue>(prefix.Concat(startTimeBytes).ToArray(), prefix.Concat(endTimeBytes).ToArray());
+            var transferPairs = _db.FindRange<TKey, TValue>([.. prefix, .. startTimeBytes], [.. prefix, .. endTimeBytes]);
             return transferPairs;
         }
 
         protected static byte[] Key(byte prefix, ISerializable key)
         {
-            byte[] buffer = new byte[key.Size + 1];
+            var buffer = new byte[key.Size + 1];
             using (MemoryStream ms = new(buffer, true))
             using (BinaryWriter writer = new(ms))
             {
@@ -116,10 +116,10 @@ namespace Neo.Plugins.Trackers
             if (amountItem is not ByteString && amountItem is not Integer)
                 return null;
 
-            byte[] fromBytes = fromItem.IsNull ? null : fromItem.GetSpan().ToArray();
+            var fromBytes = fromItem.IsNull ? null : fromItem.GetSpan().ToArray();
             if (fromBytes != null && fromBytes.Length != UInt160.Length)
                 return null;
-            byte[] toBytes = toItem.IsNull ? null : toItem.GetSpan().ToArray();
+            var toBytes = toItem.IsNull ? null : toItem.GetSpan().ToArray();
             if (toBytes != null && toBytes.Length != UInt160.Length)
                 return null;
             if (fromBytes == null && toBytes == null)

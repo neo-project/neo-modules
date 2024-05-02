@@ -33,13 +33,13 @@ namespace Neo.Plugins.Trackers.NEP_11
         private const byte Nep11TransferReceivedPrefix = 0xfa;
         private uint _currentHeight;
         private Block _currentBlock;
-        private readonly HashSet<string> _properties = new()
-        {
+        private readonly HashSet<string> _properties =
+        [
             "name",
             "description",
             "image",
             "tokenURI"
-        };
+        ];
 
         public override string TrackName => nameof(Nep11Tracker);
 
@@ -52,8 +52,8 @@ namespace Neo.Plugins.Trackers.NEP_11
             _currentBlock = block;
             _currentHeight = block.Index;
             uint nep11TransferIndex = 0;
-            List<TransferRecord> transfers = new();
-            foreach (Blockchain.ApplicationExecuted appExecuted in applicationExecutedList)
+            List<TransferRecord> transfers = [];
+            foreach (var appExecuted in applicationExecutedList)
             {
                 // Executions that fault won't modify storage, so we can skip them.
                 if (appExecuted.VMState.HasFlag(VMState.FAULT)) continue;
@@ -115,7 +115,7 @@ namespace Neo.Plugins.Trackers.NEP_11
             using ScriptBuilder sb = new();
             sb.EmitDynamicCall(record.asset, "balanceOf", record.from, record.tokenId);
             sb.EmitDynamicCall(record.asset, "balanceOf", record.to, record.tokenId);
-            using ApplicationEngine engine = ApplicationEngine.Run(sb.ToArray(), snapshot, settings: _neoSystem.Settings, gas: 3400_0000);
+            using var engine = ApplicationEngine.Run(sb.ToArray(), snapshot, settings: _neoSystem.Settings, gas: 3400_0000);
             if (engine.State.HasFlag(VMState.FAULT) || engine.ResultStack.Count != 2)
             {
                 Log($"Fault: from[{record.from}] to[{record.to}] get {record.asset} token [{record.tokenId.ToHexString()}] balance fault", LogLevel.Warning);
@@ -196,18 +196,18 @@ namespace Neo.Plugins.Trackers.NEP_11
         public JToken GetNep11Transfers(JArray _params)
         {
             _shouldTrackHistory.True_Or(RpcError.MethodNotFound);
-            UInt160 userScriptHash = GetScriptHashFromParam(_params[0].AsString());
+            var userScriptHash = GetScriptHashFromParam(_params[0].AsString());
             // If start time not present, default to 1 week of history.
-            ulong startTime = _params.Count > 1 ? (ulong)_params[1].AsNumber() :
+            var startTime = _params.Count > 1 ? (ulong)_params[1].AsNumber() :
                 (DateTime.UtcNow - TimeSpan.FromDays(7)).ToTimestampMS();
-            ulong endTime = _params.Count > 2 ? (ulong)_params[2].AsNumber() : DateTime.UtcNow.ToTimestampMS();
+            var endTime = _params.Count > 2 ? (ulong)_params[2].AsNumber() : DateTime.UtcNow.ToTimestampMS();
             (endTime >= startTime).True_Or(RpcError.InvalidParams);
 
             JObject json = new();
             json["address"] = userScriptHash.ToAddress(_neoSystem.Settings.AddressVersion);
-            JArray transfersSent = new();
+            JArray transfersSent = [];
             json["sent"] = transfersSent;
-            JArray transfersReceived = new();
+            JArray transfersReceived = [];
             json["received"] = transfersReceived;
             AddNep11Transfers(Nep11TransferSentPrefix, userScriptHash, startTime, endTime, transfersSent);
             AddNep11Transfers(Nep11TransferReceivedPrefix, userScriptHash, startTime, endTime, transfersReceived);
@@ -217,16 +217,16 @@ namespace Neo.Plugins.Trackers.NEP_11
         [RpcMethod]
         public JToken GetNep11Balances(JArray _params)
         {
-            UInt160 userScriptHash = GetScriptHashFromParam(_params[0].AsString());
+            var userScriptHash = GetScriptHashFromParam(_params[0].AsString());
 
             JObject json = new();
-            JArray balances = new();
+            JArray balances = [];
             json["address"] = userScriptHash.ToAddress(_neoSystem.Settings.AddressVersion);
             json["balance"] = balances;
 
             var map = new Dictionary<UInt160, List<(string tokenid, BigInteger amount, uint height)>>();
-            int count = 0;
-            byte[] prefix = Key(Nep11BalancePrefix, userScriptHash);
+            var count = 0;
+            var prefix = Key(Nep11BalancePrefix, userScriptHash);
             foreach (var (key, value) in _db.FindPrefix<Nep11BalanceKey, TokenBalance>(prefix))
             {
                 if (NativeContract.ContractManagement.GetContract(_neoSystem.StoreView, key.AssetScriptHash) is null)
@@ -277,7 +277,7 @@ namespace Neo.Plugins.Trackers.NEP_11
         [RpcMethod]
         public JToken GetNep11Properties(JArray _params)
         {
-            UInt160 nep11Hash = GetScriptHashFromParam(_params[0].AsString());
+            var nep11Hash = GetScriptHashFromParam(_params[0].AsString());
             var tokenId = _params[1].AsString().HexToBytes();
 
             using ScriptBuilder sb = new();
@@ -312,7 +312,7 @@ namespace Neo.Plugins.Trackers.NEP_11
             var transferPairs = QueryTransfers<Nep11TransferKey, TokenTransfer>(dbPrefix, userScriptHash, startTime, endTime).Take((int)_maxResults).ToList();
             foreach (var (key, value) in transferPairs.OrderByDescending(l => l.key.TimestampMS))
             {
-                JObject transfer = ToJson(key, value);
+                var transfer = ToJson(key, value);
                 transfer["tokenid"] = key.Token.GetSpan().ToHexString();
                 parentJArray.Add(transfer);
             }
