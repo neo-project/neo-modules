@@ -18,10 +18,10 @@ namespace ApplicationLogs.Store.States
 {
     public class ContractLogState : NotifyLogState, IEquatable<ContractLogState>
     {
-        public UInt256 TransactionHash { get; private set; } = new();
-        public TriggerType Trigger { get; private set; } = TriggerType.All;
+        public UInt256 TransactionHash { get; private set; }
+        public TriggerType Trigger { get; private set; }
 
-        public static ContractLogState Create(Blockchain.ApplicationExecuted applicationExecuted, NotifyEventArgs notifyEventArgs, Guid[] stackItemIds) =>
+        public static ContractLogState Create(Blockchain.ApplicationExecuted applicationExecuted, NotifyEventArgs notifyEventArgs, params Guid[] stackItemIds) =>
             new()
             {
                 TransactionHash = applicationExecuted.Transaction?.Hash ?? new(),

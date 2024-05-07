@@ -17,12 +17,12 @@ namespace ApplicationLogs.Store.States
 {
     public class ExecutionLogState : ISerializable, IEquatable<ExecutionLogState>
     {
-        public VMState VmState { get; private set; } = VMState.NONE;
-        public string Exception { get; private set; } = string.Empty;
-        public long GasConsumed { get; private set; } = 0L;
-        public Guid[] StackItemIds { get; private set; } = [];
+        public VMState VmState { get; private set; }
+        public string Exception { get; private set; }
+        public long GasConsumed { get; private set; }
+        public Guid[] StackItemIds { get; private set; }
 
-        public static ExecutionLogState Create(Blockchain.ApplicationExecuted appExecution, Guid[] stackItemIds) =>
+        public static ExecutionLogState Create(Blockchain.ApplicationExecuted appExecution, params Guid[] stackItemIds) =>
             new()
             {
                 VmState = appExecution.VMState,
@@ -47,9 +47,9 @@ namespace ApplicationLogs.Store.States
             GasConsumed = reader.ReadInt64();
 
             // It should be safe because it filled from a transaction's stack.
-            uint aLen = reader.ReadUInt32();
+            var aLen = reader.ReadUInt32();
             StackItemIds = new Guid[aLen];
-            for (int i = 0; i < aLen; i++)
+            for (var i = 0; i < aLen; i++)
                 StackItemIds[i] = new Guid(reader.ReadVarMemory().Span);
         }
 

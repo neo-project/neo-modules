@@ -17,11 +17,11 @@ namespace ApplicationLogs.Store.States
 {
     public class NotifyLogState : ISerializable, IEquatable<NotifyLogState>
     {
-        public UInt160 ScriptHash { get; protected set; } = new();
-        public string EventName { get; protected set; } = string.Empty;
-        public Guid[] StackItemIds { get; protected set; } = [];
+        public UInt160 ScriptHash { get; protected set; }
+        public string EventName { get; protected set; }
+        public Guid[] StackItemIds { get; protected set; }
 
-        public static NotifyLogState Create(NotifyEventArgs notifyItem, Guid[] stackItemsIds) =>
+        public static NotifyLogState Create(NotifyEventArgs notifyItem, params Guid[] stackItemsIds) =>
             new()
             {
                 ScriptHash = notifyItem.ScriptHash,
@@ -42,7 +42,7 @@ namespace ApplicationLogs.Store.States
             EventName = reader.ReadVarString();
 
             // It should be safe because it filled from a transaction's notifications.
-            uint aLen = reader.ReadUInt32();
+            var aLen = reader.ReadUInt32();
             StackItemIds = new Guid[aLen];
             for (var i = 0; i < aLen; i++)
                 StackItemIds[i] = new Guid(reader.ReadVarMemory().Span);
