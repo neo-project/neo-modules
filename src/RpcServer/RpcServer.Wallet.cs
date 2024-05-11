@@ -128,11 +128,9 @@ namespace Neo.Plugins
             var tx = Convert.FromBase64String(_params[0].AsString());
 
             JObject account = new();
-            wallet ??= new DummyWallet(system.Settings);
-            var networkfee =
-                Wallets.Helper.CalculateNetworkFee(
+            var networkfee = Wallets.Helper.CalculateNetworkFee(
                 tx.AsSerializable<Transaction>(), system.StoreView, system.Settings,
-                a => wallet.GetAccount(a).Contract.Script);
+                wallet is not null ? a => wallet.GetAccount(a).Contract.Script : _=>null);
             account["networkfee"] = networkfee.ToString();
             return account;
         }
